@@ -1,0 +1,17 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+    <HorizontalScrollView android:id="@+id/filters" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:scrollbars="none">
+        <com.google.android.material.chip.ChipGroup android:id="@+id/chips"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingHorizontal="@dimen/gap"
+            app:singleLine="true" app:singleSelection="true" app:selectionRequired="true"/>
+    </HorizontalScrollView>
+    <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="@dimen/space"
+        android:gravity="center" android:textColor="@color/secondary"/>
+    <com.google.android.material.button.MaterialButton android:id="@+id/retry"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal" android:text="@string/retry"/>
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/products"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:paddingHorizontal="6dp" android:clipToPadding="false"/>
+</LinearLayout>

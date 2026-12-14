@@ -1,0 +1,20 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="@dimen/space" android:orientation="vertical">
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content"
+            app:cardCornerRadius="@dimen/radius" app:cardElevation="0dp" app:strokeWidth="0dp" app:cardBackgroundColor="@color/card">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="20dp">
+                <ImageView android:layout_width="56dp" android:layout_height="56dp"
+                    android:src="@drawable/nav_profile_on" android:background="@drawable/brand_tile"
+                    android:padding="12dp" android:importantForAccessibility="no"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="16dp">
+                    <TextView android:id="@+id/username" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/MallTitle"/>
+                    <TextView android:id="@+id/account" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/secondary"/>
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.button.MaterialButton android:id="@+id/logout" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:text="@string/logout"
+            style="@style/Widget.Material3.Button.OutlinedButton" app:cornerRadius="10dp"/>
+    </LinearLayout>
+</ScrollView>

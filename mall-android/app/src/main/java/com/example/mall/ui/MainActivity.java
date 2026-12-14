@@ -1,74 +1,98 @@
 package com.example.mall.ui;
 
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.view.View;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.view.*;
-import androidx.recyclerview.widget.GridLayoutManager;
+import android.widget.Toast;
+import androidx.fragment.app.Fragment;
 import com.example.mall.R;
-import com.example.mall.adapter.ProductAdapter;
 import com.example.mall.databinding.ActivityMainBinding;
-import com.example.mall.model.*;
-import com.example.mall.network.RetrofitClient;
+import com.example.mall.model.ShopModels.Line;
+import com.example.mall.network.ApiCallback;
 import java.util.List;
-import retrofit2.*;
+import retrofit2.Call;
+import static com.example.mall.network.RetrofitClient.*;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends Screen implements SharedPreferences.OnSharedPreferenceChangeListener {
     private ActivityMainBinding binding;
-    private Call<Result<List<Product>>> request;
+    private boolean leaving;
+    private Call<?> validation;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
-            var bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return insets;
+        content(binding.getRoot());
+        binding.navigation.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (getSupportFragmentManager().isStateSaved()) return false;
+            Fragment page = id == R.id.category ? new CategoryFragment()
+                    : id == R.id.cart ? new CartFragment()
+                    : id == R.id.profile ? new ProfileFragment() : new HomeFragment();
+            getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
+                    .setTransition(androidx.fragment.app.FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+                    .replace(R.id.container, page).commit();
+            binding.toolbar.setTitle(item.getTitle());
+            return true;
         });
-        setContentView(binding.getRoot());
-        binding.products.setLayoutManager(new GridLayoutManager(this, 2));
-        binding.retry.setOnClickListener(v -> load());
-    }
-
-    @Override protected void onResume() {
-        super.onResume();
-        load();
-    }
-
-    private void showStatus(int message) {
-        binding.status.setText(message);
-        binding.status.setVisibility(View.VISIBLE);
-        binding.retry.setVisibility(message == R.string.loading ? View.GONE : View.VISIBLE);
-    }
-
-    private void load() {
-        if (request != null) request.cancel();
-        binding.products.setAdapter(null);
-        showStatus(R.string.loading);
-        request = RetrofitClient.API.products(null, null);
-        request.enqueue(new Callback<>() {
-            @Override public void onResponse(Call<Result<List<Product>>> call, Response<Result<List<Product>>> response) {
-                if (call.isCanceled()) return;
-                Result<List<Product>> result = response.body();
-                if (result == null || result.code != 200 || result.data == null) {
-                    showStatus(R.string.failed);
-                } else if (result.data.isEmpty()) {
-                    showStatus(R.string.empty);
-                } else {
-                    binding.status.setVisibility(View.GONE);
-                    binding.products.setAdapter(new ProductAdapter(result.data));
+        if (state == null) showHome();
+        binding.navigation.setOnItemReselectedListener(item -> {});
+        if (!session.token().isEmpty()) {
+            var check = API.cart();
+            validation = check;
+            check.enqueue(new ApiCallback<>() {
+                @Override public void success(List<Line> data) {}
+                @Override public void failure(String message) {
+                    // 401 由拦截器处理，网络暂不可用时保留会话。
                 }
-            }
+            });
+        }
+    }
 
-            @Override public void onFailure(Call<Result<List<Product>>> call, Throwable error) {
-                if (!call.isCanceled()) showStatus(R.string.failed);
+    @Override protected void onRestoreInstanceState(Bundle state) {
+        super.onRestoreInstanceState(state);
+        binding.toolbar.setTitle(binding.navigation.getMenu().findItem(binding.navigation.getSelectedItemId()).getTitle());
+    }
+
+    void showHome() { binding.navigation.setSelectedItemId(R.id.home); }
+
+    @Override protected void onStart() {
+        super.onStart();
+        session.listen(this);
+        if (session.token().isEmpty()) leave(true);
+    }
+
+    @Override protected void onStop() {
+        session.removeListener(this);
+        super.onStop();
+    }
+
+    @Override public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
+        if (session.token().isEmpty()) leave(true);
+    }
+
+    void logout() {
+        String token = session.token();
+        leave(false);
+        session.clearIfCurrent(token);
+        API.logout("Bearer " + token).enqueue(new ApiCallback<>() {
+            @Override public void success(Void ignored) {}
+            @Override public void failure(String message) {
+                // 离线时仍然完成本地退出。
             }
         });
+    }
+
+    private void leave(boolean expired) {
+        if (leaving) return;
+        leaving = true;
+        if (expired) Toast.makeText(this, "登录已过期，请重新登录", Toast.LENGTH_SHORT).show();
+        startActivity(new Intent(this, LoginActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        finish();
     }
 
     @Override protected void onDestroy() {
-        request.cancel();
+        if (validation != null) validation.cancel();
         super.onDestroy();
     }
 }

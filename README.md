@@ -1,6 +1,6 @@
 # 网上商城
 
-综合实训二 · 题目七。Web 商品管理端和 Android 商城共用 Spring Boot API 与数据库。管理端静态页面随 JAR 部署，无需单独启动 Node 服务。后端支持商品管理、注册登录、购物车、下单及历史订单。Android 当前支持商品浏览，登录和交易页面待接入，见[开发计划](docs/开发计划.md)。
+综合实训二 · 题目七。Web 商品管理端和 Android 商城共用 Spring Boot API 与数据库。管理端静态页面随 JAR 部署，无需单独启动 Node 服务。后端支持商品管理、注册登录、购物车、下单及历史订单。Android 支持注册登录、商品浏览、动态分类、购物车查询和个人信息，商品详情及交易操作待接入，见[开发计划](docs/开发计划.md)。
 
 ## 启动后端
 
@@ -37,7 +37,10 @@ java -jar target/mall-server-0.1.0-SNAPSHOT.jar
 1. Android Studio 打开 mall-android，安装 SDK 36，使用 JDK 17 或 21 同步 Gradle。命令行构建需要配置 ANDROID_HOME 或 local.properties 中的 sdk.dir。
 2. 在 mall-android 下执行 `.\gradlew.bat :app:assembleDebug`，或直接 Run 到 API 26 以上模拟器。APK 位于 app/build/outputs/apk/debug/app-debug.apk。
 3. 默认模拟器通过 10.0.2.2:8080 访问宿主机。真机与电脑连接同一局域网，在 network/ApiConfig.java 换成电脑局域网 IP 后重新构建。明文 HTTP 仅供本地联调。
-4. 在管理台发布商品，将 App 切回前台，检查双列商品、价格与销量。停掉服务再重开应用，应显示重试按钮。恢复服务点击重新加载，再切换深色模式检查文字可读性。
+4. 首次进入点击「立即注册」，用新账号登录。默认 H2 也可以使用 admin / 123456。登录后关闭重开 App，应直接回到首页。令牌保存在本机 SharedPreferences，卸载应用会清除它。
+5. 在管理台发布不同分类的商品，切回 App 检查首页价格与销量，在「分类」选择分类筛选。「购物车」读取登录用户的购物车，空车点击「去逛逛」返回首页。「我的」显示用户名与 ID，退出后按返回键不能回到账号页面。
+6. 重启后端使内存令牌失效，切到「购物车」触发 401，应清除会话并返回登录页。仅断网时保留会话，列表提供重试。
+7. 运行自动化用例时请用独立测试库，测试会注册临时用户。在电脑 8080 端口启动后端，只连接一台全新测试模拟器，然后在 mall-android 执行 `.\\gradlew.bat :app:connectedDebugAndroidTest`。
 
 ## 工程入口
 

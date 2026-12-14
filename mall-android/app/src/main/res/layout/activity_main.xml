@@ -2,14 +2,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:background="@color/page">
-    <com.google.android.material.appbar.MaterialToolbar android:layout_width="match_parent" android:layout_height="wrap_content"
-        app:title="@string/app_name" app:titleTextAppearance="@style/MallTitle"/>
-    <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:padding="@dimen/space" android:gravity="center" android:textColor="@color/secondary"/>
-    <com.google.android.material.button.MaterialButton android:id="@+id/retry"
-        android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal" android:text="@string/retry"/>
-    <androidx.recyclerview.widget.RecyclerView android:id="@+id/products"
-        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:paddingHorizontal="6dp" android:clipToPadding="false"/>
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="wrap_content"
+        app:titleTextAppearance="@style/MallTitle"/>
+    <androidx.fragment.app.FragmentContainerView android:id="@+id/container"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+    <com.google.android.material.bottomnavigation.BottomNavigationView android:id="@+id/navigation"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/card" app:elevation="0dp"
+        app:itemIconTint="@color/nav_color" app:itemTextColor="@color/nav_color"
+        app:itemActiveIndicatorStyle="@null" app:labelVisibilityMode="labeled" app:menu="@menu/navigation"/>
 </LinearLayout>
