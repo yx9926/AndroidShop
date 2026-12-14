@@ -5,7 +5,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.mall.R;
 import com.example.mall.databinding.*;
 import com.example.mall.model.Product;
-import com.example.mall.ui.*;
+import com.example.mall.ui.catalog.ProductDetailActivity;
+import com.example.mall.ui.shared.ProductActions;
 import java.util.List;
 
 public class ProductAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {

@@ -1,10 +1,9 @@
 package com.example.mall.network;
 
-import retrofit2.Retrofit;
-import retrofit2.converter.gson.GsonConverterFactory;
-
 import com.example.mall.utils.SessionManager;
 import okhttp3.OkHttpClient;
+import retrofit2.Retrofit;
+import retrofit2.converter.gson.GsonConverterFactory;
 
 public final class RetrofitClient {
     public static MallApiService API;

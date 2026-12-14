@@ -12,3 +12,4 @@ local.properties
 *.keystore
 ~$*
 docs/2026综合实训二课程设计指导书.docx
+/delivery/

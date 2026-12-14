@@ -1,8 +1,14 @@
 package com.example.mall.network;
 
-import com.example.mall.model.*;
+import com.example.mall.model.CartChange;
+import com.example.mall.model.CartLine;
+import com.example.mall.model.CheckoutRequest;
+import com.example.mall.model.Credentials;
+import com.example.mall.model.LoginResponse;
+import com.example.mall.model.Order;
+import com.example.mall.model.Product;
+import com.example.mall.model.Result;
 import java.util.List;
-import com.example.mall.model.ShopModels.*;
 import retrofit2.Call;
 import retrofit2.http.*;
 
@@ -17,25 +23,25 @@ public interface MallApiService {
     Call<Result<Long>> register(@Body Credentials input);
 
     @POST("api/auth/login")
-    Call<Result<Login>> login(@Body Credentials input);
+    Call<Result<LoginResponse>> login(@Body Credentials input);
 
     @POST("api/auth/logout")
     Call<Result<Void>> logout(@Header("Authorization") String authorization);
 
     @GET("api/cart")
-    Call<Result<List<Line>>> cart();
+    Call<Result<List<CartLine>>> cart();
 
     @POST("api/cart/add")
-    Call<Result<Line>> add(@Body CartChange input);
+    Call<Result<CartLine>> add(@Body CartChange input);
 
     @PUT("api/cart/{id}")
-    Call<Result<Line>> update(@Path("id") long id, @Body CartChange input);
+    Call<Result<CartLine>> update(@Path("id") long id, @Body CartChange input);
 
     @DELETE("api/cart/{id}")
     Call<Result<Void>> remove(@Path("id") long id);
 
     @POST("api/orders/create")
-    Call<Result<Order>> checkout(@Body Submit input);
+    Call<Result<Order>> checkout(@Body CheckoutRequest input);
 
     @GET("api/orders")
     Call<Result<List<Order>>> orders();

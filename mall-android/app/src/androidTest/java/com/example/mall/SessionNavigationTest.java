@@ -4,7 +4,7 @@ import android.os.SystemClock;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.example.mall.network.RetrofitClient;
-import com.example.mall.ui.LoginActivity;
+import com.example.mall.ui.auth.LoginActivity;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import static androidx.test.espresso.Espresso.onView;
@@ -61,14 +61,14 @@ public class SessionNavigationTest {
     }
 
     @Test public void expiredSessionReturnsToLogin() {
-        var expired = new com.example.mall.model.ShopModels.Login();
+        var expired = new com.example.mall.model.LoginResponse();
         expired.userId = 123;
         expired.username = "expired";
         expired.token = "expired-session";
         RetrofitClient.session.save(expired);
         var context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext();
         assertEquals(expired.token, new com.example.mall.utils.SessionManager(context).token());
-        try (var screen = ActivityScenario.launch(com.example.mall.ui.MainActivity.class)) {
+        try (var screen = ActivityScenario.launch(com.example.mall.ui.main.MainActivity.class)) {
             waitFor(withText(R.string.login_title));
             assertTrue(RetrofitClient.session.token().isEmpty());
             assertEquals(0, RetrofitClient.session.userId());
@@ -109,11 +109,11 @@ public class SessionNavigationTest {
         org.junit.Assume.assumeTrue("true".equals(androidx.test.platform.app.InstrumentationRegistry
                 .getArguments().getString("testCatalog")));
         var api = RetrofitClient.API;
-        var input = new com.example.mall.model.ShopModels.Credentials("buyer" + System.nanoTime(), "demo-cart");
+        var input = new com.example.mall.model.Credentials("buyer" + System.nanoTime(), "demo-cart");
         assertTrue(api.register(input).execute().isSuccessful());
         var login = api.login(input).execute().body().data;
         RetrofitClient.session.save(login);
-        try (var screen = ActivityScenario.launch(com.example.mall.ui.MainActivity.class)) {
+        try (var screen = ActivityScenario.launch(com.example.mall.ui.main.MainActivity.class)) {
             waitFor(R.id.badge);
             preview("home");
             onView(withId(R.id.category)).perform(click());
@@ -162,7 +162,7 @@ public class SessionNavigationTest {
         org.junit.Assume.assumeTrue("true".equals(androidx.test.platform.app.InstrumentationRegistry
                 .getArguments().getString("testCatalog")));
         var api = RetrofitClient.API;
-        var input = new com.example.mall.model.ShopModels.Credentials("offline" + System.nanoTime(), "demo-cart");
+        var input = new com.example.mall.model.Credentials("offline" + System.nanoTime(), "demo-cart");
         assertTrue(api.register(input).execute().isSuccessful());
         var login = api.login(input).execute().body().data;
         RetrofitClient.session.save(login);
@@ -172,7 +172,7 @@ public class SessionNavigationTest {
         RetrofitClient.API = new retrofit2.Retrofit.Builder().baseUrl("http://127.0.0.1:1/")
                 .addConverterFactory(retrofit2.converter.gson.GsonConverterFactory.create())
                 .build().create(com.example.mall.network.MallApiService.class);
-        try (var screen = ActivityScenario.launch(com.example.mall.ui.MainActivity.class)) {
+        try (var screen = ActivityScenario.launch(com.example.mall.ui.main.MainActivity.class)) {
             waitFor(withText(R.string.failed));
             com.example.mall.db.ProductCache.get(context).replace(catalog);
             onView(withId(R.id.retry)).perform(click());
@@ -196,19 +196,19 @@ public class SessionNavigationTest {
         org.junit.Assume.assumeTrue("true".equals(androidx.test.platform.app.InstrumentationRegistry
                 .getArguments().getString("testCatalog")));
         var api = RetrofitClient.API;
-        var credentials = new com.example.mall.model.ShopModels.Credentials("cart" + System.nanoTime(), "demo-cart");
+        var credentials = new com.example.mall.model.Credentials("cart" + System.nanoTime(), "demo-cart");
         assertTrue(api.register(credentials).execute().isSuccessful());
         var login = api.login(credentials).execute().body().data;
         RetrofitClient.session.save(login);
         var products = api.products(null, null).execute().body().data;
         for (var p : products) {
-            var input = new com.example.mall.model.ShopModels.CartChange();
+            var input = new com.example.mall.model.CartChange();
             input.productId = p.id;
             input.quantity = 1;
             assertTrue(api.add(input).execute().isSuccessful());
         }
 
-        try (var screen = ActivityScenario.launch(com.example.mall.ui.MainActivity.class)) {
+        try (var screen = ActivityScenario.launch(com.example.mall.ui.main.MainActivity.class)) {
             waitFor(R.id.profile);
             onView(withId(R.id.profile)).perform(click());
             preview("profile");
@@ -252,6 +252,8 @@ public class SessionNavigationTest {
             }
             waitForRotation(false);
             waitFor(allOf(withId(R.id.submit), isEnabled()));
+            // 方向更新早于系统旋转过渡结束，等待窗口稳定再发送真实双击。
+            device.waitForIdle(700, 6000);
             onView(withId(R.id.submit)).perform(doubleClick());
             waitFor(R.id.number);
             onView(withId(R.id.number)).perform(click());

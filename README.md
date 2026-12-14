@@ -23,7 +23,7 @@ java -jar target/mall-server-0.1.0-SNAPSHOT.jar
 
 默认 H2 文件库放在启动目录的 data 下，重启保留数据。空表自动写入演示账号 admin / 123456。该账号不能登录管理台。账号密码以 BCrypt 哈希保存，可通过消费者登录接口获取令牌。仅限本地调试。需要临时库时参考 application.properties 的注释。
 
-切换 MySQL 8 时先建 UTF-8 数据库 mall，设置环境变量 DB_USER、DB_PASSWORD，可选 DB_URL。执行 `java -jar target/mall-server-0.1.0-SNAPSHOT.jar --spring.profiles.active=mysql`。默认不写入测试数据，需要时设置 MALL_SEED=true。当前使用 Hibernate update 建表，仅用于开发。
+切换 MySQL 时，在新环境执行 [init.sql](mall-server/sql/init.sql) 创建 mall 库及六张表。设置 DB_USER、DB_PASSWORD，可选 DB_URL。执行 `java -jar target/mall-server-0.1.0-SNAPSHOT.jar --spring.profiles.active=mysql --spring.jpa.hibernate.ddl-auto=validate`。默认不写入测试数据。已在 MySQL 9.4.0 验证，旧库升级请先备份并单独检查表结构。
 
 ## 消费者接口与验证
 
@@ -64,6 +64,8 @@ java -jar target/mall-server-0.1.0-SNAPSHOT.jar
 
 ## 工程入口
 
+[架构与部署](docs/架构与部署.md) 列出了各包职责、下单调用链和两种数据库启动方式。课堂演示可参考[答辩演示提纲](docs/答辩演示提纲.md)。
+
 - mall-server/src/main 下包含应用入口、六组实体和仓库、初始化器、统一响应及异常处理、跨域配置、商品管理、封面与查询控制器、static/admin.html 等 Web 资源与两套数据库配置。消费者接口由 AuthController、CartController、OrderController 提供，CheckoutService 负责结算事务。
-- mall-android 下包含 Gradle Wrapper、app 模块、清单、ui、adapter、model、network 和 res 资源。Glide 加载上传的封面，未上传时显示通用包裹图标。
+- mall-android 下包含 Gradle Wrapper、app 模块、清单、按业务分包的 ui、adapter、model、network 和 res 资源。Glide 加载上传的封面，未上传时显示通用包裹图标。
 - docs 下保留原始需求、分日任务和验收计划。课程指导书原件仅保留在本地。

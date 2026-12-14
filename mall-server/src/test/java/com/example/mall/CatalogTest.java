@@ -1,5 +1,7 @@
 package com.example.mall;
 
+import com.example.mall.bootstrap.DataInitializer;
+import com.example.mall.repository.UserRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;

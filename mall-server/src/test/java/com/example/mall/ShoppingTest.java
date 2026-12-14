@@ -1,5 +1,8 @@
 package com.example.mall;
 
+import com.example.mall.entity.Product;
+import com.example.mall.repository.ProductRepository;
+import com.example.mall.security.TokenManager;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;

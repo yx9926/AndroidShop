@@ -2,7 +2,7 @@ package com.example.mall.utils;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import com.example.mall.model.ShopModels.Login;
+import com.example.mall.model.LoginResponse;
 
 public final class SessionManager {
     private final SharedPreferences prefs;
@@ -15,7 +15,7 @@ public final class SessionManager {
     public String username() { return prefs.getString("username", ""); }
     public long userId() { return prefs.getLong("userId", 0); }
 
-    public synchronized void save(Login login) {
+    public synchronized void save(LoginResponse login) {
         prefs.edit().putString("token", login.token).putLong("userId", login.userId)
                 .putString("username", login.username).apply();
     }
