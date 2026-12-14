@@ -29,6 +29,10 @@ public class MainActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         binding.products.setLayoutManager(new GridLayoutManager(this, 2));
         binding.retry.setOnClickListener(v -> load());
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
         load();
     }
 
@@ -39,6 +43,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void load() {
+        if (request != null) request.cancel();
+        binding.products.setAdapter(null);
         showStatus(R.string.loading);
         request = RetrofitClient.API.products(null, null);
         request.enqueue(new Callback<>() {

@@ -1,13 +1,26 @@
 @base = http://localhost:8080/api
+@id = 1
 
-### 全部商品，初始共 16 条
+### 上架商品，新库为空
 GET {{base}}/products
 
-### 分类与关键词组合，预期一件
-GET {{base}}/products?category=数码&keyword=耳机
+### 自定义分类和关键词
+GET {{base}}/products?category=茶饮&keyword=花茶
 
-### 初始商品详情
-GET {{base}}/products/1
+### 将 id 替换为创建商品后返回的 data.id，下架后预期 404
+GET {{base}}/products/{{id}}
 
-### 预期 HTTP 404 且 code 为 404
-GET {{base}}/products/999999
+### 管理端，以下示例使用 VS Code REST Client 的进程环境变量
+GET {{base}}/admin/products
+Authorization: Bearer {{$processEnv MALL_ADMIN_KEY}}
+
+### 发布商品。编辑时在 URL 后追加 /{{id}}，保留同样字段。上传封面时使用 multipart/form-data 的 image 字段
+POST {{base}}/admin/products
+Authorization: Bearer {{$processEnv MALL_ADMIN_KEY}}
+Content-Type: application/x-www-form-urlencoded
+
+name=茉莉花茶&category=茶饮&price=25.50&originalPrice=30&stock=20&description=清香型&published=true
+
+### 下架，改为 true 重新上架
+PATCH {{base}}/admin/products/{{id}}/publication?published=false
+Authorization: Bearer {{$processEnv MALL_ADMIN_KEY}}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>商品管理 · 网上商城</title>
+<link rel="stylesheet" href="/admin.css">
+<script src="/admin.js" defer></script>
+</head>
+<body>
+<header><nav><strong><b>商</b> 网上商城</strong> 管理后台 <button hidden id="logout">退出管理</button></nav></header>
+<form id="login" class="panel">
+  <h1>登录商品管理</h1>
+  <p>使用服务端设置的管理密钥进入。</p>
+  <label>管理密钥<input type="password" id="key" autocomplete="current-password" required></label>
+  <button class="primary">进入管理台</button>
+</form>
+<main hidden id="workspace">
+  <section><h1>商品管理</h1><button class="primary" id="add">＋ 新增商品</button></section>
+  <div class="panel">
+    <section class="filters">
+      <input placeholder="搜索商品名称或分类" aria-label="搜索商品" id="search" type="search">
+      <select id="state" aria-label="上架状态"><option value="">全部状态</option><option value="true">已上架</option><option value="false">已下架</option></select>
+      <span id="count"></span>
+    </section>
+    <div class="scroll"><table>
+      <thead><tr><th>商品</th><th>分类</th><th>售价</th><th>库存</th><th>状态</th><th>操作</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p id="empty"></p>
+  </div>
+</main>
+<p id="notice" role="status"></p>
+<dialog id="editor">
+  <form id="product">
+    <h2 id="title"></h2>
+    <label>商品名称<input name="name" required maxlength="80" placeholder="输入商品名称"></label>
+    <label>分类<input name="category" list="categories" required maxlength="40" placeholder="选择已有分类或输入新分类"></label>
+    <datalist id="categories"></datalist>
+    <div class="grid">
+      <label>售价（元）<input name="price" type="number" min="0.01" step="0.01" required></label>
+      <label>原价（元）<input name="originalPrice" type="number" min="0.01" step="0.01" placeholder="默认同售价"></label>
+      <label>库存<input name="stock" type="number" min="0" max="2147483647" required></label>
+      <label>状态<select name="published"><option value="true">立即上架</option><option value="false">暂不上架</option></select></label>
+    </div>
+    <label>商品简介<textarea rows="3" maxlength="255" name="description"></textarea></label>
+    <label>封面图 · JPG / PNG，最大 3 MB<input type="file" name="image" accept="image/png,image/jpeg"></label>
+    <img id="preview" hidden alt="商品封面预览">
+    <p role="alert" id="error"></p>
+    <footer><button type="button" id="cancel">取消</button><button class="primary" id="save">保存商品</button></footer>
+  </form>
+</dialog>
+</body>
+</html>

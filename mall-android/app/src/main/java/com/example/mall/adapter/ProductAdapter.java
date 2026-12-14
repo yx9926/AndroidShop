@@ -1,6 +1,8 @@
 package com.example.mall.adapter;
 
 import android.view.*;
+import com.bumptech.glide.Glide;
+import com.example.mall.network.ApiConfig;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.mall.R;
 import com.example.mall.databinding.ItemProductBinding;
@@ -34,25 +36,12 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Holder> 
         row.name.setText(p.name);
         row.price.setText(context.getString(R.string.price, p.price));
         row.info.setText(context.getString(R.string.info, p.category, p.sales));
-        row.icon.setText(switch (p.cover) {
-            case "headphones" -> "🎧";
-            case "battery" -> "🔋";
-            case "mouse" -> "🖱️";
-            case "keyboard" -> "⌨️";
-            case "shirt" -> "👕";
-            case "jacket" -> "🧥";
-            case "shoe" -> "👟";
-            case "bag" -> "👜";
-            case "nuts" -> "🥜";
-            case "chocolate" -> "🍫";
-            case "biscuit" -> "🍪";
-            case "mango" -> "🥭";
-            case "cup" -> "☕";
-            case "tissue" -> "🧻";
-            case "towel" -> "🧺";
-            case "umbrella" -> "☂️";
-            default -> "📦";
-        });
+        String url = p.cover != null && p.cover.startsWith("/api/covers/")
+                ? ApiConfig.BASE_URL + p.cover.substring(1) : null;
+        Glide.with(row.icon).load(url)
+                .placeholder(R.drawable.ic_package)
+                .error(R.drawable.ic_package)
+                .into(row.icon);
     }
 
     @Override public int getItemCount() {

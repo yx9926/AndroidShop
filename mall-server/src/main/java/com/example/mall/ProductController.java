@@ -18,13 +18,13 @@ public class ProductController {
     public Result<List<Product>> list(@RequestParam(defaultValue = "") String category,
                                       @RequestParam(defaultValue = "") String keyword) {
         return Result.ok(category.isBlank()
-                ? products.findByNameContainingIgnoreCaseOrderById(keyword.trim())
-                : products.findByCategoryAndNameContainingIgnoreCaseOrderById(category.trim(), keyword.trim()));
+                ? products.findByPublishedTrueAndNameContainingIgnoreCaseOrderById(keyword.trim())
+                : products.findByPublishedTrueAndCategoryAndNameContainingIgnoreCaseOrderById(category.trim(), keyword.trim()));
     }
 
     @GetMapping("/{id}")
     public Result<Product> detail(@PathVariable long id) {
-        return Result.ok(products.findById(id)
+        return Result.ok(products.findByIdAndPublishedTrue(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)));
     }
 }

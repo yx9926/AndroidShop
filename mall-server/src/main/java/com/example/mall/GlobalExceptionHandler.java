@@ -12,8 +12,11 @@ public class GlobalExceptionHandler {
         int code = ex instanceof ErrorResponse e ? e.getStatusCode().value() : 500;
         if (code >= 500) LoggerFactory.getLogger(getClass()).error("请求失败", ex);
         String message = switch (code) {
+            case 401 -> "管理密钥无效";
+            case 503 -> "尚未设置 MALL_ADMIN_KEY，请配置后重启服务";
+            case 413 -> "封面不能超过 3 MB";
             case 404 -> "资源不存在";
-            case 400 -> "请求参数有误";
+            case 400 -> ex instanceof org.springframework.web.server.ResponseStatusException e ? e.getReason() : "请求参数有误";
             default -> "请求失败，请稍后再试";
         };
         return ResponseEntity.status(code).body(new Result<>(code, message, null));
