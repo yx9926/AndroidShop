@@ -1,26 +1,110 @@
+# VS Code REST Client，按顺序执行。仅用于测试库，会创建商品、用户和订单。
+# 在启动编辑器的环境设置服务端对应的 MALL_ADMIN_KEY。
 @base = http://localhost:8080/api
-@id = 1
+@admin = Bearer {{$processEnv MALL_ADMIN_KEY}}
+@product = {{publish.response.body.$.data.id}}
+@auth = Bearer {{login.response.body.$.data.token}}
+@cartId = {{add.response.body.$.data.id}}
 
-### 上架商品，新库为空
-GET {{base}}/products
-
-### 自定义分类和关键词
-GET {{base}}/products?category=茶饮&keyword=花茶
-
-### 将 id 替换为创建商品后返回的 data.id，下架后预期 404
-GET {{base}}/products/{{id}}
-
-### 管理端，以下示例使用 VS Code REST Client 的进程环境变量
+### 管理台列表
 GET {{base}}/admin/products
-Authorization: Bearer {{$processEnv MALL_ADMIN_KEY}}
+Authorization: {{admin}}
 
-### 发布商品。编辑时在 URL 后追加 /{{id}}，保留同样字段。上传封面时使用 multipart/form-data 的 image 字段
+### 发布商品。替换封面请使用 multipart/form-data 的 image 字段
+# @name publish
 POST {{base}}/admin/products
-Authorization: Bearer {{$processEnv MALL_ADMIN_KEY}}
+Authorization: {{admin}}
 Content-Type: application/x-www-form-urlencoded
 
 name=茉莉花茶&category=茶饮&price=25.50&originalPrice=30&stock=20&description=清香型&published=true
 
-### 下架，改为 true 重新上架
-PATCH {{base}}/admin/products/{{id}}/publication?published=false
-Authorization: Bearer {{$processEnv MALL_ADMIN_KEY}}
+### 编辑库存
+POST {{base}}/admin/products/{{product}}
+Authorization: {{admin}}
+Content-Type: application/x-www-form-urlencoded
+
+name=茉莉花茶&category=茶饮&price=25.50&originalPrice=30&stock=15&description=清香型&published=true
+
+### 组合筛选
+GET {{base}}/products?category=茶饮&keyword=花茶
+
+### 商品详情
+GET {{base}}/products/{{product}}
+
+### 未登录返回 401
+GET {{base}}/cart
+
+### 注册，重复执行返回 409
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{"username":"tester-{{product}}","password":"demo-123456"}
+
+### 登录
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"username":"tester-{{product}}","password":"demo-123456"}
+
+### 加购，重复执行合并数量
+# @name add
+POST {{base}}/cart/add
+Authorization: {{auth}}
+Content-Type: application/json
+
+{"productId":{{product}},"quantity":1}
+
+### 购物车列表
+GET {{base}}/cart
+Authorization: {{auth}}
+
+### 修改数量和勾选状态，也可只传其中一项
+PUT {{base}}/cart/{{cartId}}
+Authorization: {{auth}}
+Content-Type: application/json
+
+{"quantity":2,"checked":true}
+
+### 立即购买，不清空购物车
+POST {{base}}/orders/create
+Authorization: {{auth}}
+Content-Type: application/json
+
+{"requestId":"direct-{{product}}","productId":{{product}},"quantity":1,"receiver":"张三","phone":"13800000000","address":"校园服务站"}
+
+### 勾选结算，合计 51 元。原样重试返回同一订单，不重复扣库存
+# @name checkout
+POST {{base}}/orders/create
+Authorization: {{auth}}
+Content-Type: application/json
+
+{"requestId":"cart-{{cartId}}","cartItemIds":[{{cartId}}],"receiver":"张三","phone":"13800000000","address":"校园服务站"}
+
+### 历史订单，按创建时间倒序
+GET {{base}}/orders
+Authorization: {{auth}}
+
+### 订单详情，含商品快照
+GET {{base}}/orders/{{checkout.response.body.$.data.id}}
+Authorization: {{auth}}
+
+### 再次加购
+# @name extra
+POST {{base}}/cart/add
+Authorization: {{auth}}
+Content-Type: application/json
+
+{"productId":{{product}},"quantity":1}
+
+### 删除购物车项
+DELETE {{base}}/cart/{{extra.response.body.$.data.id}}
+Authorization: {{auth}}
+
+### 退出，再访问购物车应返回 401
+POST {{base}}/auth/logout
+Authorization: {{auth}}
+
+### 下架测试商品
+PATCH {{base}}/admin/products/{{product}}/publication?published=false
+Authorization: {{admin}}

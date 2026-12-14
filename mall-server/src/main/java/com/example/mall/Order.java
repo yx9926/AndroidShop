@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "orders")
+@Table(name = "orders", uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "request_id"}))
 public class Order {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -13,6 +13,13 @@ public class Order {
 
     @Column(nullable = false, unique = true)
     public String orderNo;
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "request_id", length = 64)
+    public String requestId;
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public String requestHash;
 
     @Column(nullable = false, name = "user_id")
     public Long userId;

@@ -20,14 +20,16 @@ import org.springframework.web.server.ResponseStatusException;
 public class AdminController {
     private final ProductRepository products;
     private final ProductImageRepository images;
+    private final OrderItemRepository orderItems;
     private final String key;
     static final String PREFIX = "/api/covers/";
 
     public AdminController(ProductRepository products, ProductImageRepository images,
-                           @Value("${mall.admin-key}") String key) {
+                           OrderItemRepository orderItems, @Value("${mall.admin-key}") String key) {
         this.products = products;
         this.images = images;
         this.key = key;
+        this.orderItems = orderItems;
     }
 
     private void authorize(String header) {
@@ -45,7 +47,7 @@ public class AdminController {
     }
 
     private Product require(long id) {
-        return products.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return products.findLockedById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     @PatchMapping("/{id}/publication")
@@ -81,7 +83,9 @@ public class AdminController {
         if (p.cover == null) p.cover = "";
         if (form.image() != null && !form.image().isEmpty()) {
             ProductImage image = readImage(form.image());
-            if (p.cover.startsWith(PREFIX)) images.deleteById(p.cover.substring(PREFIX.length()));
+            if (p.cover.startsWith(PREFIX) && !orderItems.existsByCover(p.cover)) {
+                images.deleteById(p.cover.substring(PREFIX.length()));
+            }
             images.save(image);
             p.cover = PREFIX + image.id;
         }
