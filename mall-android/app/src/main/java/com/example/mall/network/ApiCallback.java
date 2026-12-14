@@ -28,7 +28,9 @@ public abstract class ApiCallback<T> implements Callback<Result<T>> {
         failure(message == null ? "请求失败，请稍后再试" : message);
     }
 
+    public void disconnected() { failure("网络连接失败，请检查网络或服务地址"); }
+
     @Override public void onFailure(Call<Result<T>> call, Throwable error) {
-        if (!call.isCanceled()) failure("网络连接失败，请检查网络或服务地址");
+        if (!call.isCanceled()) disconnected();
     }
 }

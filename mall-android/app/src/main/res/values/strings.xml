@@ -26,4 +26,21 @@
     <string name="cart_info">%1$s　× %2$d</string>
     <string name="cart_empty">购物车还是空的</string>
     <string name="all">全部</string>
+    <string name="search_hint">搜索商品名称</string>
+    <string name="search">搜索</string>
+    <string name="add_cart">加入购物车</string>
+    <string name="buy">立即购买</string>
+    <string name="detail">商品详情</string>
+    <string name="checkout">确认订单</string>
+    <string name="back">返回</string>
+    <string name="order_submit">提交订单</string>
+    <string name="quantity">购买数量</string>
+    <string name="receiver">收货人</string>
+    <string name="phone">联系电话</string>
+    <string name="address">详细收货地址</string>
+    <string name="total">合计 ¥%1$.2f</string>
+    <string name="recommend">今日推荐</string>
+    <string name="discount">优惠推荐</string>
+    <string name="original">原价 ¥%1$.2f</string>
+    <string name="sold_out">已售罄</string>
 </resources>

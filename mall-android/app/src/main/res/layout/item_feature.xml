@@ -1,0 +1,13 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+    android:gravity="center_vertical" android:padding="@dimen/space" android:background="@drawable/brand_tile"
+    android:layout_margin="6dp" android:foreground="?attr/selectableItemBackground">
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:id="@+id/badge" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/brand" android:textSize="13sp"/>
+        <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginVertical="4dp"
+            android:textAppearance="@style/MallTitle" android:maxLines="2" android:ellipsize="end"/>
+        <TextView android:id="@+id/price" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/MallPrice"/>
+    </LinearLayout>
+    <ImageView android:id="@+id/icon" android:layout_width="96dp" android:layout_height="96dp"
+        android:importantForAccessibility="no" android:scaleType="fitCenter"/>
+</LinearLayout>

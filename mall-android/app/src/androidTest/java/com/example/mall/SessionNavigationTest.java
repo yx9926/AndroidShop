@@ -75,4 +75,82 @@ public class SessionNavigationTest {
             assertTrue(RetrofitClient.session.token().isEmpty());
         }
     }
+
+    @Test public void browseAndBuyInTestCatalog() throws Exception {
+        org.junit.Assume.assumeTrue("true".equals(androidx.test.platform.app.InstrumentationRegistry
+                .getArguments().getString("testCatalog")));
+        var api = RetrofitClient.API;
+        var input = new com.example.mall.model.ShopModels.Credentials("buyer" + System.nanoTime(), "demo-cart");
+        assertTrue(api.register(input).execute().isSuccessful());
+        var login = api.login(input).execute().body().data;
+        RetrofitClient.session.save(login);
+        try (var screen = ActivityScenario.launch(com.example.mall.ui.MainActivity.class)) {
+            waitFor(R.id.badge);
+            onView(withId(R.id.category)).perform(click());
+            waitFor(withText("Books"));
+            onView(withText("Books")).perform(click());
+            waitFor(withText("Atlas"));
+            onView(withId(R.id.home)).perform(click());
+            waitFor(R.id.badge);
+            onView(withId(R.id.keyword)).perform(replaceText("Memo"), closeSoftKeyboard());
+            onView(withId(R.id.search)).perform(click());
+            waitFor(withText("Memo Pad"));
+            onView(withId(R.id.add)).perform(click());
+            long deadline = SystemClock.elapsedRealtime() + 5000;
+            while (api.cart().execute().body().data.isEmpty() && SystemClock.elapsedRealtime() < deadline)
+                SystemClock.sleep(100);
+            assertEquals(1, api.cart().execute().body().data.size());
+            onView(withText("Memo Pad")).perform(click());
+            waitFor(withText("Notebook"));
+            onView(withId(R.id.buy)).perform(click());
+            waitFor(withId(R.id.receiver));
+            onView(withId(R.id.receiver)).perform(replaceText("Test"));
+            onView(withId(R.id.phone)).perform(replaceText("13800000000"));
+            onView(withId(R.id.address)).perform(scrollTo(), replaceText("Campus"), closeSoftKeyboard());
+            onView(withId(R.id.submit)).perform(click());
+            waitFor(withText("Notebook"));
+            assertEquals(1, api.orders().execute().body().data.size());
+            assertEquals(1, api.cart().execute().body().data.size());
+            var product = api.products(null, "Memo").execute().body().data.get(0);
+            assertEquals(9, product.stock);
+            var context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext();
+            var cached = new java.util.concurrent.CompletableFuture<java.util.List<com.example.mall.model.Product>>();
+            com.example.mall.db.ProductCache.get(context).read(null, cached::complete);
+            assertEquals(2, cached.get(5, java.util.concurrent.TimeUnit.SECONDS).size());
+            androidx.test.espresso.Espresso.pressBack();
+        } finally {
+            RetrofitClient.session.clearIfCurrent(login.token);
+        }
+    }
+
+    @Test public void offlineCatalogAndRetry() throws Exception {
+        org.junit.Assume.assumeTrue("true".equals(androidx.test.platform.app.InstrumentationRegistry
+                .getArguments().getString("testCatalog")));
+        var api = RetrofitClient.API;
+        var input = new com.example.mall.model.ShopModels.Credentials("offline" + System.nanoTime(), "demo-cart");
+        assertTrue(api.register(input).execute().isSuccessful());
+        var login = api.login(input).execute().body().data;
+        RetrofitClient.session.save(login);
+        var context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext();
+        var catalog = api.products(null, null).execute().body().data;
+        com.example.mall.db.ProductCache.get(context).replace(catalog);
+        RetrofitClient.API = new retrofit2.Retrofit.Builder().baseUrl("http://127.0.0.1:1/")
+                .addConverterFactory(retrofit2.converter.gson.GsonConverterFactory.create())
+                .build().create(com.example.mall.network.MallApiService.class);
+        try (var screen = ActivityScenario.launch(com.example.mall.ui.MainActivity.class)) {
+            waitFor(withText("离线缓存 · 价格和库存以联网后为准"));
+            onView(withId(R.id.badge)).perform(click());
+            waitFor(withText("离线缓存 · 联网后可购买"));
+            onView(withId(R.id.buy)).check(matches(org.hamcrest.Matchers.not(isEnabled())));
+            onView(withId(R.id.add)).check(matches(org.hamcrest.Matchers.not(isEnabled())));
+            RetrofitClient.API = api;
+            onView(withId(R.id.retry)).perform(click());
+            waitFor(withText("Notebook"));
+            onView(withId(R.id.buy)).check(matches(isEnabled()));
+            androidx.test.espresso.Espresso.pressBack();
+        } finally {
+            RetrofitClient.API = api;
+            RetrofitClient.session.clearIfCurrent(login.token);
+        }
+    }
 }

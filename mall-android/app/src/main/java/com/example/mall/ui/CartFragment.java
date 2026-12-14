@@ -2,7 +2,6 @@ package com.example.mall.ui;
 
 import android.view.*;
 import androidx.recyclerview.widget.RecyclerView;
-import com.bumptech.glide.Glide;
 import com.example.mall.R;
 import com.example.mall.databinding.ItemProductBinding;
 import com.example.mall.model.Result;
@@ -36,10 +35,7 @@ public class CartFragment extends ListPage<Line> {
                 row.name.setText(getString(R.string.cart_info, line.name, line.quantity));
                 row.price.setText(getString(R.string.price, line.price));
                 row.info.setText(!line.published ? "已下架" : line.stock < line.quantity ? "库存不足" : "库存 " + line.stock);
-                String url = line.cover != null && line.cover.startsWith("/api/covers/")
-                        ? ApiConfig.BASE_URL + line.cover.substring(1) : null;
-                Glide.with(row.icon).load(url).placeholder(R.drawable.ic_package)
-                        .error(R.drawable.ic_package).into(row.icon);
+                ProductActions.cover(row.icon, line.cover);
             }
 
             @Override public int getItemCount() { return data.size(); }

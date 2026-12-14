@@ -7,8 +7,15 @@
             android:layout_height="140dp" android:scaleType="fitCenter"
             android:background="@color/brand_soft" android:importantForAccessibility="no"/>
         <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/gap"
-            android:textColor="@color/ink" android:textSize="15sp" android:maxLines="2" android:ellipsize="end"/>
-        <TextView android:id="@+id/price" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/MallPrice"/>
+            android:textColor="@color/ink" android:textSize="15sp" android:minLines="2" android:maxLines="2" android:ellipsize="end"/>
+
         <TextView android:id="@+id/info" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/secondary"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/price" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:textAppearance="@style/MallPrice"/>
+            <ImageButton android:id="@+id/add" android:layout_width="44dp" android:layout_height="48dp"
+                android:src="@drawable/nav_cart_off" android:contentDescription="@string/add_cart"
+                android:background="?attr/selectableItemBackgroundBorderless" android:visibility="gone"/>
+        </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

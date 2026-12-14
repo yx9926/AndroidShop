@@ -1,0 +1,43 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout android:id="@+id/searchBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+        android:gravity="center_vertical" android:layout_marginHorizontal="@dimen/gap">
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            app:boxBackgroundColor="@color/card" app:hintEnabled="false" app:endIconMode="clear_text"
+            app:boxCornerRadiusTopStart="14dp" app:boxCornerRadiusBottomStart="14dp"
+            app:boxCornerRadiusTopEnd="14dp" app:boxCornerRadiusBottomEnd="14dp">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/keyword" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:hint="@string/search_hint" android:inputType="text" android:imeOptions="actionSearch"
+                android:singleLine="true" android:textSize="15sp"/>
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/search"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
+            android:minWidth="72dp" android:minHeight="54dp" app:cornerRadius="12dp" android:text="@string/search"/>
+    </LinearLayout>
+    <HorizontalScrollView android:id="@+id/filters" android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none">
+        <com.google.android.material.chip.ChipGroup android:id="@+id/chips"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingHorizontal="@dimen/gap"
+            app:singleLine="true" app:singleSelection="true" app:selectionRequired="true"/>
+    </HorizontalScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="@dimen/gap">
+        <TextView android:id="@+id/status" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:paddingVertical="8dp" android:textColor="@color/secondary"/>
+        <Button android:id="@+id/retry" style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/retry"/>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+        <ScrollView android:id="@+id/rail" android:layout_width="96dp" android:layout_height="match_parent"
+            android:visibility="gone">
+            <LinearLayout android:id="@+id/categories" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+        </ScrollView>
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout android:id="@+id/refresh"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/products"
+                android:layout_width="match_parent" android:layout_height="match_parent"
+                android:paddingHorizontal="6dp" android:clipToPadding="false"/>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+    </LinearLayout>
+</LinearLayout>
