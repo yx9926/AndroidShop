@@ -1,0 +1,13 @@
+@base = http://localhost:8080/api
+
+### 全部商品，初始共 16 条
+GET {{base}}/products
+
+### 分类与关键词组合，预期一件
+GET {{base}}/products?category=数码&keyword=耳机
+
+### 初始商品详情
+GET {{base}}/products/1
+
+### 预期 HTTP 404 且 code 为 404
+GET {{base}}/products/999999

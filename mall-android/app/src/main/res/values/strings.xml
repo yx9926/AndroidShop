@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">网上商城</string>
+    <string name="loading">正在加载商品…</string>
+    <string name="failed">连接失败，请检查网络或服务地址</string>
+    <string name="retry">重新加载</string>
+    <string name="empty">暂无商品</string>
+    <string name="price">¥%1$.2f</string>
+    <string name="info">%1$s · 已售 %2$d</string>
+</resources>

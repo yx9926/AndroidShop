@@ -1,0 +1,6 @@
+<resources>
+    <dimen name="space">16dp</dimen>
+    <dimen name="gap">12dp</dimen>
+    <dimen name="radius">12dp</dimen>
+    <dimen name="divider">0.5dp</dimen>
+</resources>
