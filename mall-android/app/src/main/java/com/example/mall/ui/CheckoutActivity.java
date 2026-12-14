@@ -121,7 +121,6 @@ public class CheckoutActivity extends ShoppingScreen {
         if (total == null) return;
         ui.total.setText(getString(R.string.total, total));
         ui.submit.setEnabled(valid && !submitting);
-        ui.submit.setAlpha(ui.submit.isEnabled() ? 1f : .45f);
     }
 
     private void submit() {
@@ -144,7 +143,7 @@ public class CheckoutActivity extends ShoppingScreen {
         pending = call;
         call.enqueue(new ApiCallback<>() {
             @Override public void success(Order data) {
-                Toast.makeText(CheckoutActivity.this, "下单成功，订单号 " + data.orderNo, Toast.LENGTH_LONG).show();
+                Toast.makeText(CheckoutActivity.this, "下单成功", Toast.LENGTH_SHORT).show();
                 startActivity(new Intent(CheckoutActivity.this, OrderListActivity.class));
                 finish();
             }
@@ -160,6 +159,7 @@ public class CheckoutActivity extends ShoppingScreen {
     }
 
     private void lockForm(boolean locked) {
+        ui.progress.setVisibility(locked ? View.VISIBLE : View.GONE);
         ui.quantity.setEnabled(!locked);
         ui.shipping.receiver.setEnabled(!locked);
         ui.shipping.phone.setEnabled(!locked);

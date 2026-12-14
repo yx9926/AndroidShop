@@ -32,6 +32,7 @@ public class OrderListActivity extends ShoppingScreen {
         request = call;
         call.enqueue(new ApiCallback<>() {
             @Override public void success(List<Order> data) {
+                ui.status.setCompoundDrawablesWithIntrinsicBounds(0, R.drawable.ic_package, 0, 0);
                 ui.status.setText("还没有订单");
                 ui.status.setVisibility(data.isEmpty() ? View.VISIBLE : View.GONE);
                 ui.orders.setAdapter(new OrderAdapter(data));

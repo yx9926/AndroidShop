@@ -3,4 +3,7 @@
     <dimen name="gap">12dp</dimen>
     <dimen name="radius">12dp</dimen>
     <dimen name="divider">0.5dp</dimen>
+    <dimen name="category_width">96dp</dimen>
+    <dimen name="image_height">136dp</dimen>
+    <dimen name="cart_image">68dp</dimen>
 </resources>

@@ -1,0 +1,5 @@
+<resources>
+    <dimen name="category_width">100dp</dimen>
+    <dimen name="image_height">156dp</dimen>
+    <dimen name="cart_image">84dp</dimen>
+</resources>

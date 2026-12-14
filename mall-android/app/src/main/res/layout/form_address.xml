@@ -1,6 +1,6 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
-    android:layout_marginTop="@dimen/gap" android:background="@color/card" android:padding="@dimen/space">
+    android:layout_marginTop="@dimen/gap" android:background="@drawable/bg_card" android:padding="@dimen/space">
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/shipping" android:textAppearance="@style/MallTitle"/>
     <TextView android:id="@+id/hint" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/address_hint" android:textColor="@color/secondary"/>
                 <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content"

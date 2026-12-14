@@ -12,4 +12,13 @@
     <color name="ink">#F4F5F7</color>
     <color name="secondary">#C1C6CF</color>
     <color name="hint">#A0A6AF</color>
+    <color name="price">#FFAA69</color>
+    <color name="on_action">#161D2B</color>
+    <color name="on_brand">#081E40</color>
+    <color name="muted_surface">#303B4D</color>
+    <color name="outline">#566071</color>
+    <color name="parcel_top">#96BFFD</color>
+    <color name="parcel_front">#4972AF</color>
+    <color name="parcel_side">#2B5798</color>
+    <color name="parcel_label">#FFFFFF</color>
 </resources>

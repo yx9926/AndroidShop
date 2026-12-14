@@ -9,28 +9,31 @@
             <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
                 android:accessibilityLiveRegion="polite" android:textColor="@color/secondary" android:paddingVertical="8dp"/>
             <Button android:id="@+id/retry" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:text="@string/retry"/>
-            <LinearLayout android:id="@+id/body" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/card"
+            <LinearLayout android:id="@+id/body" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_card"
                 android:padding="@dimen/space" android:orientation="vertical">
                 <ImageView android:id="@+id/icon" android:layout_width="match_parent" android:layout_height="wrap_content" android:adjustViewBounds="true"
-                    android:background="@color/brand_soft" android:minHeight="200dp" android:maxHeight="340dp"
+                    android:background="@drawable/bg_cover" android:clipToOutline="true" android:minHeight="200dp" android:maxHeight="340dp"
                     android:importantForAccessibility="no" android:scaleType="fitCenter"/>
                 <TextView android:id="@+id/price" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textAppearance="@style/MallPrice" android:textSize="24sp"/>
                 <TextView android:id="@+id/original" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textColor="@color/secondary"/>
                 <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textAppearance="@style/MallTitle"/>
                 <TextView android:id="@+id/info" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textColor="@color/secondary"/>
+                <Space android:layout_width="match_parent" android:layout_height="@dimen/space"/>
+                <include layout="@layout/divider"/>
                 <TextView android:id="@+id/description" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textColor="@color/ink" android:textSize="15sp" android:lineSpacingExtra="5dp"/>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
+    <include layout="@layout/divider"/>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/space" android:paddingVertical="8dp" android:background="@color/card">
         <com.google.android.material.button.MaterialButton android:id="@+id/add" android:layout_width="0dp"
-            android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="54dp"
+            android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="48dp"
             android:enabled="false" app:cornerRadius="10dp" android:text="@string/add_cart"
             style="@style/Widget.Material3.Button.TonalButton"/>
         <com.google.android.material.button.MaterialButton android:id="@+id/buy" android:layout_width="0dp"
-            android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="54dp"
+            android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="48dp"
             android:enabled="false" app:cornerRadius="10dp" android:text="@string/buy"
-            android:layout_marginStart="10dp" app:backgroundTint="@color/accent" android:textColor="@color/ink"/>
+            android:layout_marginStart="10dp" app:backgroundTint="@color/action_fill" android:textColor="@color/on_action"/>
     </LinearLayout>
 </LinearLayout>

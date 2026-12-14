@@ -3,9 +3,9 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="@dimen/space" android:orientation="vertical">
         <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content"
             app:cardCornerRadius="@dimen/radius" app:cardElevation="0dp" app:strokeWidth="0dp" app:cardBackgroundColor="@color/card">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="20dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="20dp" android:background="@color/brand_soft">
                 <ImageView android:layout_width="56dp" android:layout_height="56dp"
-                    android:src="@drawable/nav_profile_on" android:background="@drawable/brand_tile"
+                    android:src="@drawable/nav_profile_on" android:background="@drawable/bg_card"
                     android:padding="12dp" android:importantForAccessibility="no"/>
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="16dp">
                     <TextView android:id="@+id/username" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/MallTitle"/>
@@ -14,12 +14,12 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
         <com.google.android.material.button.MaterialButton android:id="@+id/orders" android:layout_width="match_parent" android:layout_height="wrap_content"
-            style="@style/Widget.Material3.Button.TextButton" android:layout_marginTop="@dimen/gap"
+            style="@style/Widget.Material3.Button.TextButton" android:layout_marginTop="10dp"
             app:backgroundTint="@color/card" android:gravity="start|center_vertical" android:paddingHorizontal="20dp"
             android:minHeight="60dp" android:textColor="@color/ink" app:cornerRadius="@dimen/radius"
             android:text="@string/orders" app:icon="@drawable/ic_forward" app:iconGravity="end" app:iconTint="@color/secondary"/>
         <com.google.android.material.button.MaterialButton android:id="@+id/shipping" android:layout_width="match_parent" android:layout_height="wrap_content"
-            style="@style/Widget.Material3.Button.TextButton" android:layout_marginTop="@dimen/gap"
+            style="@style/Widget.Material3.Button.TextButton" android:layout_marginTop="10dp"
             app:backgroundTint="@color/card" android:gravity="start|center_vertical" android:paddingHorizontal="20dp"
             android:minHeight="60dp" android:textColor="@color/ink" app:cornerRadius="@dimen/radius"
             android:text="@string/shipping" app:icon="@drawable/ic_forward" app:iconGravity="end" app:iconTint="@color/secondary"/>

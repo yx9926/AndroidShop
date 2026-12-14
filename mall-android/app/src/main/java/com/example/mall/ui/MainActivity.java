@@ -29,7 +29,7 @@ public class MainActivity extends Screen implements SharedPreferences.OnSharedPr
                     : id == R.id.cart ? new CartFragment()
                     : id == R.id.profile ? new ProfileFragment() : new HomeFragment();
             getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
-                    .setTransition(androidx.fragment.app.FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+                    .setCustomAnimations(R.anim.enter, R.anim.leave)
                     .replace(R.id.container, page).commit();
             binding.toolbar.setTitle(item.getTitle());
             return true;
@@ -51,6 +51,10 @@ public class MainActivity extends Screen implements SharedPreferences.OnSharedPr
     @Override protected void onRestoreInstanceState(Bundle state) {
         super.onRestoreInstanceState(state);
         binding.toolbar.setTitle(binding.navigation.getMenu().findItem(binding.navigation.getSelectedItemId()).getTitle());
+    }
+
+    @Override void onKeyboard(boolean visible) {
+        binding.navigation.setVisibility(visible ? android.view.View.GONE : android.view.View.VISIBLE);
     }
 
     void showHome() { binding.navigation.setSelectedItemId(R.id.home); }

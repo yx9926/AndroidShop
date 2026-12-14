@@ -9,7 +9,7 @@
             <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
                 android:accessibilityLiveRegion="polite" android:textColor="@color/secondary" android:paddingVertical="8dp"/>
             <Button android:id="@+id/retry" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:text="@string/retry"/>
-            <LinearLayout android:id="@+id/body" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/card"
+            <LinearLayout android:id="@+id/body" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_card"
                 android:padding="@dimen/space" android:orientation="vertical">
                 <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textAppearance="@style/MallTitle"/>
                 <TextView android:id="@+id/info" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textColor="@color/secondary"/>
@@ -24,13 +24,17 @@
             <include android:id="@+id/shipping" layout="@layout/form_address"/>
         </LinearLayout>
     </ScrollView>
+    <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/progress"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:indeterminate="true"
+        android:visibility="gone" app:trackThickness="3dp" app:indicatorColor="@color/brand"/>
+    <include layout="@layout/divider"/>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/space" android:paddingVertical="8dp" android:background="@color/card">
         <TextView android:id="@+id/total" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="wrap_content" android:textAppearance="@style/MallPrice"/>
         <com.google.android.material.button.MaterialButton android:id="@+id/submit" android:layout_width="0dp"
-            android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="54dp"
+            android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="48dp"
             android:enabled="false" app:cornerRadius="10dp" android:text="@string/order_submit"
-            android:layout_marginStart="10dp" app:backgroundTint="@color/accent" android:textColor="@color/ink"/>
+            android:layout_marginStart="10dp" app:backgroundTint="@color/action_fill" android:textColor="@color/on_action"/>
     </LinearLayout>
 </LinearLayout>

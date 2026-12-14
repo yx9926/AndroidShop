@@ -9,14 +9,15 @@
             <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/secondary"/>
             <Button android:id="@+id/retry" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:text="@string/retry"/>
             <LinearLayout android:id="@+id/body" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:orientation="vertical"
-                android:padding="@dimen/space" android:background="@color/card">
+                android:padding="@dimen/space" android:background="@drawable/bg_card">
                 <TextView android:id="@+id/time" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/MallTitle"/>
                 <TextView android:id="@+id/number" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/secondary" android:textSize="12sp"/>
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/shipping" android:textAppearance="@style/MallTitle" android:layout_marginTop="20dp"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/shipping" android:textAppearance="@style/MallSection" android:layout_marginTop="20dp"/>
                 <TextView android:id="@+id/receiver" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/ink" android:layout_marginTop="6dp"/>
                 <TextView android:id="@+id/address" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/secondary"/>
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/order_items" android:textAppearance="@style/MallTitle" android:layout_marginTop="20dp"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/order_items" android:textAppearance="@style/MallSection" android:layout_marginTop="20dp"/>
                 <LinearLayout android:id="@+id/items" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+                <include layout="@layout/divider"/>
                 <TextView android:id="@+id/total" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/gap"
                     android:gravity="end" android:textAppearance="@style/MallPrice"/>
             </LinearLayout>

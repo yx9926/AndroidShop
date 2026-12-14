@@ -29,6 +29,12 @@ public class CartFragment extends Fragment {
         ui = FragmentListBinding.bind(view);
         ui.products.setLayoutManager(new LinearLayoutManager(requireContext()));
         ui.products.setAdapter(adapter);
+        var config = getResources().getConfiguration();
+        if (config.screenWidthDp / config.fontScale < 330) {
+            int inset = getResources().getDimensionPixelSize(R.dimen.gap) / 2;
+            ui.settle.setPaddingRelative(inset, 0, inset, 0);
+            ui.total.setTextSize(14);
+        }
         ui.all.setOnClickListener(v -> {
             if (busy) return;
             boolean target = ui.all.isChecked();
@@ -56,6 +62,7 @@ public class CartFragment extends Fragment {
         lines.clear();
         setBusy(true);
         ui.status.setVisibility(View.VISIBLE);
+        ui.status.setCompoundDrawables(null, null, null, null);
         ui.status.setText(R.string.loading);
         ui.retry.setVisibility(View.GONE);
         var call = API.cart();
@@ -66,6 +73,7 @@ public class CartFragment extends Fragment {
                 setBusy(false);
                 ui.status.setVisibility(lines.isEmpty() ? View.VISIBLE : View.GONE);
                 if (lines.isEmpty()) {
+                    ui.status.setCompoundDrawablesWithIntrinsicBounds(0, R.drawable.ic_package, 0, 0);
                     ui.status.setText(R.string.cart_empty);
                     ui.retry.setText(R.string.shopping);
                     ui.retry.setVisibility(View.VISIBLE);
@@ -89,7 +97,8 @@ public class CartFragment extends Fragment {
 
     private void setBusy(boolean value) {
         busy = value;
-        int count = 0, eligible = 0;
+        long count = 0;
+        int eligible = 0;
         BigDecimal total = BigDecimal.ZERO;
         for (Line l : lines) {
             if (!available(l)) continue;
@@ -175,6 +184,7 @@ public class CartFragment extends Fragment {
             Line l = lines.get(position);
             row.name.setText(l.name);
             row.price.setText(getString(R.string.price, l.price));
+            row.stock.setTextColor(requireContext().getColor(available(l) ? R.color.secondary : R.color.error));
             row.stock.setText(!l.published ? "已下架" : available(l) ? "库存 " + l.stock : "库存不足 · 剩余 " + l.stock);
             row.quantity.setText(String.valueOf(l.quantity));
             ProductActions.cover(row.icon, l.cover);

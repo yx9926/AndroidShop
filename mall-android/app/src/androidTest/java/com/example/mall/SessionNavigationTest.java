@@ -16,6 +16,33 @@ import static org.hamcrest.Matchers.allOf;
 
 @RunWith(AndroidJUnit4.class)
 public class SessionNavigationTest {
+    // 只在显式开启的隔离测试中记录演示页面，不截取登录信息。
+    private void preview(String name) throws Exception {
+        if (!"true".equals(androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("previews"))) return;
+        var test = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation();
+        SystemClock.sleep(400);
+        var screen = test.getUiAutomation().takeScreenshot();
+        var file = new java.io.File(test.getTargetContext().getFilesDir(), name + ".png");
+        try (var stream = new java.io.FileOutputStream(file)) {
+            android.graphics.Bitmap.createScaledBitmap(screen, 405, Math.round(405f * screen.getHeight() / screen.getWidth()), true)
+                    .compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream);
+        } finally {
+            screen.recycle();
+        }
+    }
+
+    private void waitForRotation(boolean landscape) {
+        var context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext();
+        long end = SystemClock.elapsedRealtime() + 6000;
+        while (SystemClock.elapsedRealtime() < end) {
+            boolean wide = context.getResources().getConfiguration().orientation
+                    == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+            if (wide == landscape) return;
+            SystemClock.sleep(100);
+        }
+        fail("屏幕方向未更新");
+    }
+
     private void waitFor(int id) {
         waitFor(withId(id));
     }
@@ -53,6 +80,7 @@ public class SessionNavigationTest {
         String name = "test" + System.currentTimeMillis();
         String password = "demo-abc123";
         try (var screen = ActivityScenario.launch(LoginActivity.class)) {
+            preview("login");
             onView(withId(R.id.switchMode)).perform(scrollTo(), click());
             onView(withId(R.id.username)).perform(replaceText(name));
             onView(withId(R.id.password)).perform(replaceText(password));
@@ -87,10 +115,12 @@ public class SessionNavigationTest {
         RetrofitClient.session.save(login);
         try (var screen = ActivityScenario.launch(com.example.mall.ui.MainActivity.class)) {
             waitFor(R.id.badge);
+            preview("home");
             onView(withId(R.id.category)).perform(click());
             waitFor(withText("Books"));
             onView(withText("Books")).perform(click());
             waitFor(withText("Atlas"));
+            preview("category");
             onView(withId(R.id.home)).perform(click());
             waitFor(R.id.badge);
             onView(withId(R.id.keyword)).perform(replaceText("Memo"), closeSoftKeyboard());
@@ -103,6 +133,7 @@ public class SessionNavigationTest {
             assertEquals(1, api.cart().execute().body().data.size());
             onView(withText("Memo Pad")).perform(click());
             waitFor(withText("Notebook"));
+            preview("detail");
             int initialStock = api.products(null, "Memo").execute().body().data.get(0).stock;
             onView(withId(R.id.buy)).perform(click());
             waitFor(withId(R.id.receiver));
@@ -137,11 +168,14 @@ public class SessionNavigationTest {
         RetrofitClient.session.save(login);
         var context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext();
         var catalog = api.products(null, null).execute().body().data;
-        com.example.mall.db.ProductCache.get(context).replace(catalog);
+        com.example.mall.db.ProductCache.get(context).replace(java.util.Collections.emptyList());
         RetrofitClient.API = new retrofit2.Retrofit.Builder().baseUrl("http://127.0.0.1:1/")
                 .addConverterFactory(retrofit2.converter.gson.GsonConverterFactory.create())
                 .build().create(com.example.mall.network.MallApiService.class);
         try (var screen = ActivityScenario.launch(com.example.mall.ui.MainActivity.class)) {
+            waitFor(withText(R.string.failed));
+            com.example.mall.db.ProductCache.get(context).replace(catalog);
+            onView(withId(R.id.retry)).perform(click());
             waitFor(withText("离线缓存 · 价格和库存以联网后为准"));
             onView(withId(R.id.badge)).perform(click());
             waitFor(withText("离线缓存 · 联网后可购买"));
@@ -177,6 +211,10 @@ public class SessionNavigationTest {
         try (var screen = ActivityScenario.launch(com.example.mall.ui.MainActivity.class)) {
             waitFor(R.id.profile);
             onView(withId(R.id.profile)).perform(click());
+            preview("profile");
+            screen.recreate();
+            waitFor(R.id.shipping);
+            onView(withId(R.id.username)).check(matches(withText(login.username)));
             onView(withId(R.id.shipping)).perform(click());
             waitFor(R.id.save);
             onView(withId(R.id.receiver)).perform(replaceText("Buyer"));
@@ -195,16 +233,35 @@ public class SessionNavigationTest {
             onView(allOf(withId(R.id.plus), hasSibling(withId(R.id.quantity)),
                     isDescendantOfA(allOf(hasDescendant(withText("Atlas")), hasSibling(withId(R.id.icon)))))).perform(click());
             waitFor(withText("去结算 (3)"));
+            preview("cart");
             onView(withId(R.id.settle)).perform(click());
             waitFor(withText("Room 8"));
             waitFor(allOf(withId(R.id.submit), isEnabled()));
-            onView(withId(R.id.submit)).perform(click());
+            preview("checkout");
+            onView(withId(R.id.address)).perform(scrollTo(), click());
+            onView(withId(R.id.submit)).check(matches(isDisplayed()));
+            onView(withId(R.id.address)).perform(closeSoftKeyboard());
+            var device = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getUiAutomation();
+            try {
+                assertTrue(device.setRotation(android.app.UiAutomation.ROTATION_FREEZE_90));
+                waitForRotation(true);
+                waitFor(allOf(withId(R.id.submit), isEnabled()));
+                onView(withId(R.id.address)).check(matches(withText("Room 8")));
+            } finally {
+                device.setRotation(android.app.UiAutomation.ROTATION_UNFREEZE);
+            }
+            waitForRotation(false);
+            waitFor(allOf(withId(R.id.submit), isEnabled()));
+            onView(withId(R.id.submit)).perform(doubleClick());
             waitFor(R.id.number);
             onView(withId(R.id.number)).perform(click());
             waitFor(withText("Room 8"));
+            preview("order");
             onView(withText("Atlas")).check(matches(isDisplayed()));
             onView(withText("Pencil")).check(matches(isDisplayed()));
-            var order = api.orders().execute().body().data.get(0);
+            var history = api.orders().execute().body().data;
+            assertEquals(1, history.size());
+            var order = history.get(0);
             assertEquals("31.50", order.total.toPlainString());
             var detail = api.order(order.id).execute().body().data;
             assertEquals(2, detail.items.size());

@@ -1,7 +1,20 @@
 <resources>
     <style name="Theme.Mall" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/brand</item>
-        <item name="colorSecondary">@color/accent</item>
+        <item name="colorOnPrimary">@color/on_brand</item>
+        <item name="colorPrimaryContainer">@color/brand_soft</item>
+        <item name="colorOnPrimaryContainer">@color/brand</item>
+        <item name="colorSecondary">@color/brand</item>
+        <item name="colorSecondaryContainer">@color/brand_soft</item>
+        <item name="colorOnSecondaryContainer">@color/brand</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorOnSurfaceVariant">@color/secondary</item>
+        <item name="colorSurfaceVariant">@color/input</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorError">@color/error</item>
+        <item name="toolbarStyle">@style/MallToolbar</item>
+        <item name="materialButtonStyle">@style/MallButton</item>
+        <item name="android:windowAnimationStyle">@style/MallTransitions</item>
         <item name="colorSurface">@color/card</item>
         <item name="android:windowBackground">@color/page</item>
     </style>

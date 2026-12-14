@@ -24,6 +24,8 @@ public class HomeFragment extends Fragment {
     private List<Product> catalog = Collections.emptyList();
     private String selected, keyword = "";
     private boolean offline;
+    private String lastFilter;
+    private android.os.Parcelable scroll;
 
     public HomeFragment() { super(R.layout.fragment_catalog); }
     boolean split() { return false; }
@@ -31,6 +33,7 @@ public class HomeFragment extends Fragment {
     @Override public void onViewCreated(View view, Bundle state) {
         ui = FragmentCatalogBinding.bind(view);
         if (state != null) {
+            scroll = androidx.core.os.BundleCompat.getParcelable(state, "grid", android.os.Parcelable.class);
             selected = state.getString("category");
             keyword = state.getString("query", "");
         }
@@ -57,6 +60,9 @@ public class HomeFragment extends Fragment {
 
     @Override public void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
+        if (ui != null && ui.products.getLayoutManager() != null) {
+            out.putParcelable("grid", ui.products.getLayoutManager().onSaveInstanceState());
+        }
         out.putString("category", selected);
         out.putString("query", keyword);
     }
@@ -139,7 +145,13 @@ public class HomeFragment extends Fragment {
             int space = getResources().getDimensionPixelSize(R.dimen.space);
             label.setPadding(space / 2, space, space / 2, space);
             label.setGravity(Gravity.CENTER);
+            label.setSelected(name.equals(selected));
+            label.setTypeface(null, name.equals(selected) ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
             label.setText(name);
+            label.setMaxLines(3);
+            label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            label.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED);
+            label.setTextSize(13);
             label.setTextColor(requireContext().getColor(name.equals(selected) ? R.color.brand : R.color.secondary));
             label.setBackgroundColor(requireContext().getColor(name.equals(selected) ? R.color.card : R.color.page));
             label.setOnClickListener(v -> {
@@ -156,6 +168,10 @@ public class HomeFragment extends Fragment {
         chip.setId(View.generateViewId());
         chip.setText(name == null ? getString(R.string.all) : name);
         chip.setCheckable(true);
+        chip.setCheckedIconVisible(false);
+        chip.setChipStrokeWidth(0);
+        chip.setChipBackgroundColorResource(R.color.chip_fill);
+        chip.setTextColor(androidx.core.content.ContextCompat.getColorStateList(requireContext(), R.color.nav_color));
         chip.setChecked(Objects.equals(name, selected));
         chip.setOnClickListener(v -> {
             selected = name;
@@ -176,12 +192,26 @@ public class HomeFragment extends Fragment {
         Product feature = !split() && selected == null && keyword.isEmpty()
                 ? visible.stream().filter(p -> p.stock > 0).max(Comparator.comparingInt(p -> p.sales)).orElse(null)
                 : null;
-        GridLayoutManager grid = new GridLayoutManager(requireContext(), split() ? 1 : 2);
+        String filter = selected + "\n" + keyword;
+        if (filter.equals(lastFilter) && ui.products.getLayoutManager() != null) {
+            scroll = ui.products.getLayoutManager().onSaveInstanceState();
+        }
+        lastFilter = filter;
+        var config = getResources().getConfiguration();
+        int railWidth = Math.round(getResources().getDimension(R.dimen.category_width)
+                / getResources().getDisplayMetrics().density);
+        int width = config.screenWidthDp - (split() ? railWidth : 0);
+        int columns = Math.max(1, Math.min(4, (int) (width / (156 * Math.max(1f, config.fontScale)))));
+        GridLayoutManager grid = new GridLayoutManager(requireContext(), columns);
         grid.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
-            @Override public int getSpanSize(int position) { return feature != null && position == 0 ? 2 : 1; }
+            @Override public int getSpanSize(int position) { return feature != null && position == 0 ? columns : 1; }
         });
         ui.products.setLayoutManager(grid);
         ui.products.setAdapter(new ProductAdapter(visible, feature, !offline));
+        if (scroll != null) {
+            grid.onRestoreInstanceState(scroll);
+            scroll = null;
+        }
         ui.products.setAlpha(.4f);
         ui.products.animate().alpha(1f).setDuration(250).start();
     }

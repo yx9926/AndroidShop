@@ -4,7 +4,41 @@
         <item name="android:textColor">@color/ink</item>
     </style>
     <style name="MallPrice" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:textColor">@color/accent</item>
+        <item name="android:textColor">@color/price</item>
         <item name="android:textStyle">bold</item>
+    </style>
+    <style name="MallToolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@color/page</item>
+        <item name="android:elevation">0dp</item>
+        <item name="titleCentered">false</item>
+        <item name="titleTextAppearance">@style/MallTitle</item>
+        <item name="contentInsetStartWithNavigation">0dp</item>
+    </style>
+    <style name="MallButton" parent="Widget.Material3.Button">
+        <item name="cornerRadius">10dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+    <style name="MallCaption" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textColor">@color/secondary</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+    <style name="MallItem" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="MallSection" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+    <style name="MallNavigation" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">12sp</item>
+    </style>
+    <style name="MallTransitions" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/leave</item>
+        <item name="android:activityCloseEnterAnimation">@anim/enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/leave</item>
     </style>
 </resources>

@@ -58,6 +58,10 @@ java -jar target/mall-server-0.1.0-SNAPSHOT.jar
 4. 成功后自动进入历史订单，选择订单核对下单时的商品、价格、数量和收货信息。返回购物车，未选商品应保留。点击删除并确认，空车可返回首页。
 5. 在「我的 → 历史订单」再次查看。退出登录并换账号，检查购物车、地址与历史订单互不显示。订单仅记录下单，不代表已付款。
 
+## 验收与预览
+
+[前后端全链路验收清单](docs/前后端全链路验收Checklist.md) 记录十项核心场景与复测步骤。查看 [Android 首页](docs/preview/home.png)、[深色结算](docs/preview/dark-checkout.png) 和 [Web 管理台](docs/preview/web.png)。管理端可以按上架状态、库存为零和分类筛选，点击「刷新数据」同步库存与销量。
+
 ## 工程入口
 
 - mall-server/src/main 下包含应用入口、六组实体和仓库、初始化器、统一响应及异常处理、跨域配置、商品管理、封面与查询控制器、static/admin.html 等 Web 资源与两套数据库配置。消费者接口由 AuthController、CartController、OrderController 提供，CheckoutService 负责结算事务。
