@@ -43,4 +43,22 @@
     <string name="discount">优惠推荐</string>
     <string name="original">原价 ¥%1$.2f</string>
     <string name="sold_out">已售罄</string>
+    <string name="orders">历史订单</string>
+    <string name="order_detail">订单详情</string>
+    <string name="shipping">收货地址</string>
+    <string name="save_address">保存默认地址</string>
+    <string name="address_hint">仅保存在本机，结算时自动填入</string>
+    <string name="order_no">订单号　%1$s</string>
+    <string name="order_items">商品清单</string>
+    <string name="check_all">全选</string>
+    <string name="settle">去结算</string>
+    <string name="remove">删除</string>
+    <string name="minus">−</string>
+    <string name="plus">＋</string>
+    <string name="less">减少数量</string>
+    <string name="more">增加数量</string>
+    <string name="cart_count">去结算 (%1$d)</string>
+    <string name="order_line">¥%1$.2f × %2$d</string>
+    <string name="view_detail">查看详情　›</string>
+    <string name="address_sample">当前为示例地址，请确认或修改</string>
 </resources>

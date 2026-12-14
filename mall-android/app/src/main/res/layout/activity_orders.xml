@@ -1,0 +1,13 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="wrap_content"
+        app:title="@string/orders" app:navigationIcon="@drawable/ic_back" app:navigationIconTint="@color/ink"
+        app:navigationContentDescription="@string/back" app:titleTextAppearance="@style/MallTitle"/>
+    <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="@dimen/space"
+        android:gravity="center" android:textColor="@color/secondary"/>
+    <Button android:id="@+id/retry" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal" android:text="@string/retry" android:visibility="gone"/>
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/orders" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:paddingHorizontal="6dp"/>
+</LinearLayout>

@@ -33,6 +33,7 @@ public final class ShopModels {
 
     public static class Submit {
         public String requestId, receiver, phone, address;
+        public BigDecimal expectedTotal;
         public List<Long> cartItemIds;
         public Long productId;
         public Integer quantity;

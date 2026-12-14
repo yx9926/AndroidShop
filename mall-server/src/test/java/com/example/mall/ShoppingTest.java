@@ -100,6 +100,11 @@ class ShoppingTest {
         call(post(ORDERS + "/create"), a, order("unchecked", null, second), 400);
         var buy = order("cart1", null, first);
         call(post(ORDERS + "/create"), b, buy, 400);
+        var stale = new HashMap<>(buy);
+        stale.put("expectedTotal", "30.00");
+        call(post(ORDERS + "/create"), a, stale, 409);
+        assertEquals(8, products.findById(p.id).orElseThrow().stock);
+        buy.put("expectedTotal", "37.65");
         JsonNode created = call(post(ORDERS + "/create"), a, buy, 200);
         assertEquals(37.65, created.get("total").asDouble());
         assertEquals(created.get("id"), call(post(ORDERS + "/create"), a, buy, 200).get("id"));

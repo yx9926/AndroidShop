@@ -1,6 +1,7 @@
 package com.example.mall.ui;
 
 import android.os.Bundle;
+import android.content.Intent;
 import android.view.View;
 import androidx.fragment.app.Fragment;
 import com.example.mall.R;
@@ -14,6 +15,8 @@ public class ProfileFragment extends Fragment {
         var binding = FragmentProfileBinding.bind(view);
         binding.username.setText(session.username());
         binding.account.setText(getString(R.string.account_id, session.userId()));
+        binding.orders.setOnClickListener(v -> startActivity(new Intent(requireContext(), OrderListActivity.class)));
+        binding.shipping.setOnClickListener(v -> startActivity(new Intent(requireContext(), AddressActivity.class)));
         binding.logout.setOnClickListener(v -> ((MainActivity) requireActivity()).logout());
     }
 }

@@ -1,5 +1,6 @@
 package com.example.mall.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.*;
 import android.view.View;
@@ -10,12 +11,15 @@ import com.example.mall.model.Product;
 import com.example.mall.model.ShopModels.*;
 import com.example.mall.network.*;
 import java.math.BigDecimal;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 import retrofit2.Call;
 
 public class CheckoutActivity extends ShoppingScreen {
     private ActivityCheckoutBinding ui;
     private Product product;
+    private List<Long> cartIds;
+    private BigDecimal total;
     private String requestId;
     private Call<?> pending;
     private boolean submitting;
@@ -28,7 +32,10 @@ public class CheckoutActivity extends ShoppingScreen {
         ui.toolbar.setNavigationOnClickListener(v -> finish());
         ui.retry.setOnClickListener(v -> load());
         ui.submit.setOnClickListener(v -> submit());
+        long[] ids = getIntent().getLongArrayExtra("cartItemIds");
+        if (ids != null) cartIds = Arrays.stream(ids).boxed().collect(Collectors.toList());
         if (state == null) ui.quantity.setText("1");
+        AddressActivity.fill(ui.shipping, true);
         ui.quantity.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
@@ -42,6 +49,12 @@ public class CheckoutActivity extends ShoppingScreen {
         ui.retry.setVisibility(View.GONE);
         ui.status.setVisibility(View.VISIBLE);
         ui.status.setText(R.string.loading);
+        ui.submit.setEnabled(false);
+        ui.quantityBox.setVisibility(cartIds == null ? View.VISIBLE : View.GONE);
+        if (cartIds != null) {
+            loadCart();
+            return;
+        }
         var call = RetrofitClient.API.detail(getIntent().getLongExtra("productId", 0));
         pending = call;
         call.enqueue(new ApiCallback<>() {
@@ -60,51 +73,97 @@ public class CheckoutActivity extends ShoppingScreen {
         });
     }
 
+    private void loadCart() {
+        var call = RetrofitClient.API.cart();
+        pending = call;
+        call.enqueue(new ApiCallback<>() {
+            @Override public void success(List<Line> lines) {
+                Set<Long> ids = new HashSet<>(cartIds);
+                List<Line> selected = lines.stream().filter(l -> ids.contains(l.id)).collect(Collectors.toList());
+                if (selected.isEmpty() || selected.size() != cartIds.size()
+                        || selected.stream().anyMatch(l -> !l.checked || !CartFragment.available(l))) {
+                    failure("商品状态已变化，请返回购物车重新选择");
+                    return;
+                }
+                ui.items.removeAllViews();
+                total = BigDecimal.ZERO;
+                for (Line line : selected) {
+                    Receipt.add(ui.items, line.name, line.cover, line.price, line.quantity);
+                    total = total.add(line.price.multiply(BigDecimal.valueOf(line.quantity)));
+                }
+                ui.name.setText(R.string.order_items);
+                ui.info.setVisibility(View.GONE);
+                ui.body.setVisibility(View.VISIBLE);
+                ui.status.setVisibility(View.GONE);
+                updateTotal();
+            }
+            @Override public void failure(String message) {
+                ui.status.setText(message);
+                ui.retry.setVisibility(View.VISIBLE);
+            }
+        });
+    }
+
     private int quantity() {
         try { return Integer.parseInt(ui.quantity.getText().toString()); }
         catch (NumberFormatException ignored) { return 0; }
     }
 
     private void updateTotal() {
-        if (product == null) return;
-        int count = quantity();
-        boolean valid = count > 0 && count <= product.stock;
-        ui.quantity.setError(valid ? null : "请输入库存范围内的正整数");
-        ui.total.setText(getString(R.string.total, product.price.multiply(BigDecimal.valueOf(count))));
+        boolean valid = true;
+        if (cartIds == null) {
+            if (product == null) return;
+            int count = quantity();
+            valid = count > 0 && count <= product.stock;
+            ui.quantity.setError(valid ? null : "请输入库存范围内的正整数");
+            total = product.price.multiply(BigDecimal.valueOf(count));
+        }
+        if (total == null) return;
+        ui.total.setText(getString(R.string.total, total));
         ui.submit.setEnabled(valid && !submitting);
         ui.submit.setAlpha(ui.submit.isEnabled() ? 1f : .45f);
     }
 
     private void submit() {
-        if (submitting || product == null) return;
+        if (submitting || total == null || !ui.submit.isEnabled()) return;
         Submit input = new Submit();
-        input.productId = product.id;
-        input.quantity = quantity();
-        input.requestId = requestId;
-        input.receiver = ui.receiver.getText().toString().trim();
-        input.phone = ui.phone.getText().toString().trim();
-        input.address = ui.address.getText().toString().trim();
-        if (input.receiver.isEmpty() || input.phone.isEmpty() || input.address.isEmpty()) {
-            Toast.makeText(this, "请填写完整的收货信息", Toast.LENGTH_SHORT).show();
-            return;
+        if (cartIds == null) {
+            input.productId = product.id;
+            input.quantity = quantity();
+        } else {
+            input.cartItemIds = cartIds;
         }
+        input.requestId = requestId;
+        input.expectedTotal = total;
+        if (!AddressActivity.read(ui.shipping, input)) return;
         submitting = true;
         updateTotal();
         ui.submit.setText("提交中…");
+        lockForm(true);
         var call = RetrofitClient.API.checkout(input);
         pending = call;
         call.enqueue(new ApiCallback<>() {
             @Override public void success(Order data) {
                 Toast.makeText(CheckoutActivity.this, "下单成功，订单号 " + data.orderNo, Toast.LENGTH_LONG).show();
+                startActivity(new Intent(CheckoutActivity.this, OrderListActivity.class));
                 finish();
             }
             @Override public void failure(String message) {
                 submitting = false;
+                lockForm(false);
                 ui.submit.setText(R.string.order_submit);
                 updateTotal();
                 Toast.makeText(CheckoutActivity.this, message, Toast.LENGTH_LONG).show();
+                if (message.contains("金额已变化")) load();
             }
         });
+    }
+
+    private void lockForm(boolean locked) {
+        ui.quantity.setEnabled(!locked);
+        ui.shipping.receiver.setEnabled(!locked);
+        ui.shipping.phone.setEnabled(!locked);
+        ui.shipping.address.setEnabled(!locked);
     }
 
     @Override protected void onSaveInstanceState(Bundle out) {

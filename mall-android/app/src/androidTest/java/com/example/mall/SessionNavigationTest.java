@@ -12,6 +12,7 @@ import static androidx.test.espresso.action.ViewActions.*;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.*;
 import static org.junit.Assert.*;
+import static org.hamcrest.Matchers.allOf;
 
 @RunWith(AndroidJUnit4.class)
 public class SessionNavigationTest {
@@ -102,21 +103,24 @@ public class SessionNavigationTest {
             assertEquals(1, api.cart().execute().body().data.size());
             onView(withText("Memo Pad")).perform(click());
             waitFor(withText("Notebook"));
+            int initialStock = api.products(null, "Memo").execute().body().data.get(0).stock;
             onView(withId(R.id.buy)).perform(click());
             waitFor(withId(R.id.receiver));
             onView(withId(R.id.receiver)).perform(replaceText("Test"));
             onView(withId(R.id.phone)).perform(replaceText("13800000000"));
             onView(withId(R.id.address)).perform(scrollTo(), replaceText("Campus"), closeSoftKeyboard());
             onView(withId(R.id.submit)).perform(click());
+            waitFor(R.id.number);
+            androidx.test.espresso.Espresso.pressBack();
             waitFor(withText("Notebook"));
             assertEquals(1, api.orders().execute().body().data.size());
             assertEquals(1, api.cart().execute().body().data.size());
             var product = api.products(null, "Memo").execute().body().data.get(0);
-            assertEquals(9, product.stock);
+            assertEquals(initialStock - 1, product.stock);
             var context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext();
             var cached = new java.util.concurrent.CompletableFuture<java.util.List<com.example.mall.model.Product>>();
             com.example.mall.db.ProductCache.get(context).read(null, cached::complete);
-            assertEquals(2, cached.get(5, java.util.concurrent.TimeUnit.SECONDS).size());
+            assertEquals(3, cached.get(5, java.util.concurrent.TimeUnit.SECONDS).size());
             androidx.test.espresso.Espresso.pressBack();
         } finally {
             RetrofitClient.session.clearIfCurrent(login.token);
@@ -150,6 +154,76 @@ public class SessionNavigationTest {
             androidx.test.espresso.Espresso.pressBack();
         } finally {
             RetrofitClient.API = api;
+            RetrofitClient.session.clearIfCurrent(login.token);
+        }
+    }
+
+    @Test public void checkoutSelectedItemsAndReadHistory() throws Exception {
+        org.junit.Assume.assumeTrue("true".equals(androidx.test.platform.app.InstrumentationRegistry
+                .getArguments().getString("testCatalog")));
+        var api = RetrofitClient.API;
+        var credentials = new com.example.mall.model.ShopModels.Credentials("cart" + System.nanoTime(), "demo-cart");
+        assertTrue(api.register(credentials).execute().isSuccessful());
+        var login = api.login(credentials).execute().body().data;
+        RetrofitClient.session.save(login);
+        var products = api.products(null, null).execute().body().data;
+        for (var p : products) {
+            var input = new com.example.mall.model.ShopModels.CartChange();
+            input.productId = p.id;
+            input.quantity = 1;
+            assertTrue(api.add(input).execute().isSuccessful());
+        }
+
+        try (var screen = ActivityScenario.launch(com.example.mall.ui.MainActivity.class)) {
+            waitFor(R.id.profile);
+            onView(withId(R.id.profile)).perform(click());
+            onView(withId(R.id.shipping)).perform(click());
+            waitFor(R.id.save);
+            onView(withId(R.id.receiver)).perform(replaceText("Buyer"));
+            onView(withId(R.id.phone)).perform(replaceText("13800000000"));
+            onView(withId(R.id.address)).perform(replaceText("Room 8"), closeSoftKeyboard());
+            onView(withId(R.id.save)).perform(scrollTo(), click());
+            waitFor(R.id.cart);
+            onView(withId(R.id.cart)).perform(click());
+            waitFor(withText("去结算 (3)"));
+            onView(withId(R.id.all)).perform(click());
+            waitFor(withText("去结算 (0)"));
+            onView(withId(R.id.all)).perform(click());
+            waitFor(withText("去结算 (3)"));
+            onView(withContentDescription("Memo Pad")).perform(click());
+            waitFor(withText("去结算 (2)"));
+            onView(allOf(withId(R.id.plus), hasSibling(withId(R.id.quantity)),
+                    isDescendantOfA(allOf(hasDescendant(withText("Atlas")), hasSibling(withId(R.id.icon)))))).perform(click());
+            waitFor(withText("去结算 (3)"));
+            onView(withId(R.id.settle)).perform(click());
+            waitFor(withText("Room 8"));
+            waitFor(allOf(withId(R.id.submit), isEnabled()));
+            onView(withId(R.id.submit)).perform(click());
+            waitFor(R.id.number);
+            onView(withId(R.id.number)).perform(click());
+            waitFor(withText("Room 8"));
+            onView(withText("Atlas")).check(matches(isDisplayed()));
+            onView(withText("Pencil")).check(matches(isDisplayed()));
+            var order = api.orders().execute().body().data.get(0);
+            assertEquals("31.50", order.total.toPlainString());
+            var detail = api.order(order.id).execute().body().data;
+            assertEquals(2, detail.items.size());
+            assertEquals("Buyer", detail.receiver);
+            var left = api.cart().execute().body().data;
+            assertEquals(1, left.size());
+            assertEquals("Memo Pad", left.get(0).name);
+            assertFalse(left.get(0).checked);
+            androidx.test.espresso.Espresso.pressBack();
+            androidx.test.espresso.Espresso.pressBack();
+            waitFor(R.id.remove);
+            onView(withId(R.id.remove)).perform(click());
+            onView(withId(android.R.id.button1)).perform(click());
+            waitFor(withText(R.string.shopping));
+            onView(withId(R.id.profile)).perform(click());
+            onView(withId(R.id.orders)).perform(click());
+            waitFor(R.id.number);
+            androidx.test.espresso.Espresso.pressBack();
+        } finally {
             RetrofitClient.session.clearIfCurrent(login.token);
         }
     }

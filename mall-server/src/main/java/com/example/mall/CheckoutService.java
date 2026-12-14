@@ -31,7 +31,8 @@ public class CheckoutService {
     }
 
     public record Submit(String requestId, List<Long> cartItemIds, Long productId, Integer quantity,
-                         String receiver, String phone, String address) {}
+                         String receiver, String phone, String address, @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                         BigDecimal expectedTotal) {}
 
     @Transactional
     public Order create(long userId, Submit input) {
@@ -80,6 +81,9 @@ public class CheckoutService {
             order.total = order.total.add(line.price.multiply(BigDecimal.valueOf(line.quantity)));
         }
         if (order.total.compareTo(new BigDecimal("9999999999.99")) > 0) throw invalid("订单金额超出上限");
+        if (input.expectedTotal() != null && input.expectedTotal().compareTo(order.total) != 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "金额已变化，请重新确认订单");
+        }
         orders.save(order);
         for (OrderItem line : lines) line.orderId = order.id;
         items.saveAll(lines);

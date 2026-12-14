@@ -13,31 +13,15 @@
                 android:padding="@dimen/space" android:orientation="vertical">
                 <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textAppearance="@style/MallTitle"/>
                 <TextView android:id="@+id/info" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textColor="@color/secondary"/>
-                <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                <LinearLayout android:id="@+id/items" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/quantityBox" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space" android:hint="@string/quantity"
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
                     <com.google.android.material.textfield.TextInputEditText android:id="@+id/quantity" android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:inputType="number" android:maxLength="9"/>
                 </com.google.android.material.textfield.TextInputLayout>
-                <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space" android:hint="@string/receiver"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/receiver" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:inputType="textPersonName" android:maxLength="60"/>
-                </com.google.android.material.textfield.TextInputLayout>
-                <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space" android:hint="@string/phone"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/phone" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:inputType="phone" android:maxLength="24"/>
-                </com.google.android.material.textfield.TextInputLayout>
-                <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space" android:hint="@string/address"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/address" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:inputType="textPostalAddress" android:maxLength="255"/>
-                </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
+            <include android:id="@+id/shipping" layout="@layout/form_address"/>
         </LinearLayout>
     </ScrollView>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"

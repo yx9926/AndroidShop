@@ -71,7 +71,7 @@ POST {{base}}/orders/create
 Authorization: {{auth}}
 Content-Type: application/json
 
-{"requestId":"direct-{{product}}","productId":{{product}},"quantity":1,"receiver":"张三","phone":"13800000000","address":"校园服务站"}
+{"requestId":"direct-{{product}}","expectedTotal":25.50,"productId":{{product}},"quantity":1,"receiver":"张三","phone":"13800000000","address":"校园服务站"}
 
 ### 勾选结算，合计 51 元。原样重试返回同一订单，不重复扣库存
 # @name checkout
@@ -79,7 +79,7 @@ POST {{base}}/orders/create
 Authorization: {{auth}}
 Content-Type: application/json
 
-{"requestId":"cart-{{cartId}}","cartItemIds":[{{cartId}}],"receiver":"张三","phone":"13800000000","address":"校园服务站"}
+{"requestId":"cart-{{cartId}}","expectedTotal":51.00,"cartItemIds":[{{cartId}}],"receiver":"张三","phone":"13800000000","address":"校园服务站"}
 
 ### 历史订单，按创建时间倒序
 GET {{base}}/orders

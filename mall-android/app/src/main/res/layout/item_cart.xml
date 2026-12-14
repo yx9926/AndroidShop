@@ -1,0 +1,31 @@
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="6dp" app:cardCornerRadius="@dimen/radius"
+    app:cardBackgroundColor="@color/card" app:strokeWidth="0dp" app:cardElevation="0dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="@dimen/gap">
+        <CheckBox android:id="@+id/checked" android:layout_width="44dp" android:layout_height="48dp"/>
+        <ImageView android:id="@+id/icon" android:layout_width="74dp" android:layout_height="84dp"
+            android:importantForAccessibility="no" android:background="@drawable/brand_tile"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:paddingHorizontal="10dp">
+            <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" android:ellipsize="end"
+                android:textSize="15sp" android:textStyle="bold" android:textColor="@color/ink"/>
+            <TextView android:id="@+id/stock" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/secondary" android:textSize="12sp"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:id="@+id/price" android:layout_width="0dp" android:layout_weight="1"
+                    android:layout_height="wrap_content" android:textAppearance="@style/MallPrice"/>
+                <Button android:id="@+id/remove" android:layout_width="wrap_content" android:layout_height="wrap_content" style="@style/Widget.Material3.Button.TextButton"
+                    android:text="@string/remove" android:minWidth="48dp" android:paddingHorizontal="4dp" android:textColor="@color/secondary"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="end|center_vertical">
+                <Button android:id="@+id/minus" android:layout_width="44dp" android:layout_height="44dp"
+                    android:text="@string/minus" android:contentDescription="@string/less" android:padding="0dp"
+                    style="@style/Widget.Material3.Button.TonalButton" app:cornerRadius="8dp"/>
+                <TextView android:id="@+id/quantity" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="36dp" android:gravity="center" android:textColor="@color/ink"/>
+                <Button android:id="@+id/plus" android:layout_width="44dp" android:layout_height="44dp"
+                    android:text="@string/plus" android:contentDescription="@string/more" android:padding="0dp"
+                    style="@style/Widget.Material3.Button.TonalButton" app:cornerRadius="8dp"/>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
