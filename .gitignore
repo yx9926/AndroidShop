@@ -13,3 +13,23 @@ local.properties
 ~$*
 docs/2026综合实训二课程设计指导书.docx
 /delivery/
+
+# Private deployment settings, credentials and packaged clients
+.env.*
+!.env.example
+*.env
+*.local.json
+*.local.properties
+application-local.*
+application-private.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+*.apk
+*.aab
+*.apks
+*.sql.gz
+*.dump
