@@ -1,0 +1,33 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/page">
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        app:navigationIcon="@drawable/ic_back" app:navigationIconTint="@color/ink"
+        app:navigationContentDescription="@string/back"/>
+    <LinearLayout android:id="@+id/searchPanel" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingHorizontal="12dp" android:background="@color/card">
+        <include android:id="@+id/searchBar" layout="@layout/layout_mall_search_bar"
+            android:layout_width="match_parent" android:layout_height="36dp"/>
+        <HorizontalScrollView android:id="@+id/recentBar" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:scrollbars="none">
+            <com.google.android.material.chip.ChipGroup android:id="@+id/recent" app:singleLine="true"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="6dp"/>
+        </HorizontalScrollView>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="48dp">
+            <TextView android:id="@+id/smart" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="match_parent" android:gravity="center" android:text="综合推荐" android:textSize="14sp"/>
+            <TextView android:id="@+id/asc" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="match_parent" android:gravity="center" android:text="价格 ↑" android:textSize="14sp"/>
+            <TextView android:id="@+id/desc" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="match_parent" android:gravity="center" android:text="价格 ↓" android:textSize="14sp"/>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/status" android:layout_marginVertical="8dp" android:layout_marginHorizontal="16dp" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:padding="12dp" android:gravity="center" android:textColor="@color/secondary" android:textSize="13sp"/>
+    <Button android:id="@+id/retry" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/retry" android:visibility="gone" android:layout_gravity="center"/>
+    <com.example.mall.ui.shared.MallList android:id="@+id/results" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:paddingHorizontal="6dp"/>
+</LinearLayout>

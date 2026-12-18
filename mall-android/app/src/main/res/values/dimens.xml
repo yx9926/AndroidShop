@@ -1,9 +1,36 @@
 <resources>
     <dimen name="space">16dp</dimen>
     <dimen name="gap">12dp</dimen>
+    <dimen name="small_gap">8dp</dimen>
+    <dimen name="large_gap">24dp</dimen>
     <dimen name="radius">12dp</dimen>
+    <dimen name="pill_radius">24dp</dimen>
     <dimen name="divider">0.5dp</dimen>
-    <dimen name="category_width">96dp</dimen>
+    <dimen name="category_width">92dp</dimen>
     <dimen name="image_height">136dp</dimen>
     <dimen name="cart_image">68dp</dimen>
+    <dimen name="detail_image_height">340dp</dimen>
+    <dimen name="address_row_height">52dp</dimen>
+    <dimen name="input_height">48dp</dimen>
+    <dimen name="bottom_bar_height">64dp</dimen>
+    <dimen name="scroll_fade">32dp</dimen>
+    <dimen name="carousel_dot_radius">3dp</dimen>
+    <dimen name="carousel_dot_active">18dp</dimen>
+    <dimen name="carousel_dot_size">5dp</dimen>
+    <dimen name="carousel_dot_gap">5dp</dimen>
+    <dimen name="carousel_size_4dp">4dp</dimen>
+    <dimen name="carousel_size_10dp">10dp</dimen>
+    <dimen name="carousel_size_18dp">18dp</dimen>
+    <dimen name="carousel_size_8dp">8dp</dimen>
+    <dimen name="carousel_size_3dp">3dp</dimen>
+    <dimen name="carousel_size_12sp">12sp</dimen>
+    <dimen name="carousel_size_18sp">18sp</dimen>
+    <dimen name="carousel_size_10sp">10sp</dimen>
+    <dimen name="carousel_size_20sp">20sp</dimen>
+    <dimen name="carousel_size_1sp">1sp</dimen>
+    <dimen name="carousel_size_27dp">27dp</dimen>
+    <dimen name="carousel_size_118dp">118dp</dimen>
+    <dimen name="carousel_size_168dp">168dp</dimen>
+    <dimen name="carousel_size_16dp">16dp</dimen>
+    <dimen name="carousel_size_12dp">12dp</dimen>
 </resources>

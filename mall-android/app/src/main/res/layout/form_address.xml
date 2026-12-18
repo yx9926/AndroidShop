@@ -1,24 +1,30 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
-    android:layout_marginTop="@dimen/gap" android:background="@drawable/bg_card" android:padding="@dimen/space">
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/shipping" android:textAppearance="@style/MallTitle"/>
-    <TextView android:id="@+id/hint" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/address_hint" android:textColor="@color/secondary"/>
-                <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space" android:hint="@string/receiver"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/receiver" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:inputType="textPersonName" android:maxLength="60"/>
-                </com.google.android.material.textfield.TextInputLayout>
-                <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space" android:hint="@string/phone"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/phone" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:inputType="phone" android:maxLength="24"/>
-                </com.google.android.material.textfield.TextInputLayout>
-                <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space" android:hint="@string/address"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/address" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:inputType="textPostalAddress" android:maxLength="255"/>
-                </com.google.android.material.textfield.TextInputLayout>
+    android:layout_marginTop="@dimen/gap" android:background="@drawable/bg_card" android:paddingHorizontal="@dimen/space" android:paddingVertical="8dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="@dimen/address_row_height" android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView android:layout_width="84dp" android:layout_height="wrap_content" android:text="@string/receiver" android:textColor="@color/ink" android:textSize="14sp" android:textStyle="bold"/>
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/receiver" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:background="@android:color/transparent" android:hint="请输入收货人姓名" android:paddingHorizontal="0dp" android:inputType="textPersonName" android:maxLength="60" android:gravity="center_vertical"/>
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="@dimen/divider" android:layout_marginStart="0dp" android:background="@color/divider"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="@dimen/address_row_height" android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView android:layout_width="84dp" android:layout_height="wrap_content" android:text="@string/phone" android:textColor="@color/ink" android:textSize="14sp" android:textStyle="bold"/>
+        <com.google.android.material.textfield.TextInputLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            style="@style/MallInputLayout" app:endIconMode="clear_text" app:hintEnabled="false" app:boxBackgroundColor="@android:color/transparent">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/phone" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:background="@android:color/transparent" android:hint="请输入联系电话" android:paddingHorizontal="0dp" android:inputType="phone" android:maxLength="24"/>
+        </com.google.android.material.textfield.TextInputLayout>
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="@dimen/divider" android:layout_marginStart="0dp" android:background="@color/divider"/>
+    <LinearLayout android:id="@+id/regionRow" android:layout_width="match_parent" android:layout_height="52dp" android:gravity="center_vertical">
+        <TextView android:layout_width="84dp" android:layout_height="wrap_content" android:text="所在地区" android:textColor="@color/ink" android:textStyle="bold"/>
+        <TextView android:id="@+id/region" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center_vertical" android:hint="请选择省市区" android:maxLines="2" android:ellipsize="end" android:drawableEnd="@drawable/ic_forward" android:textColor="@color/ink"/>
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="@dimen/divider" android:background="@color/divider"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="84dp" android:gravity="top" android:orientation="horizontal" android:paddingTop="14dp">
+        <TextView android:layout_width="84dp" android:layout_height="wrap_content" android:text="@string/address" android:textColor="@color/ink" android:textSize="14sp" android:textStyle="bold"/>
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/address" android:layout_width="0dp" android:layout_height="84dp" android:layout_weight="1"
+            android:background="@android:color/transparent" android:hint="@string/address_detail_hint" android:paddingHorizontal="0dp" android:gravity="top" android:inputType="textPostalAddress|textMultiLine" android:maxLength="255"/>
+    </LinearLayout>
+    <TextView android:id="@+id/hint" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="0dp" android:paddingTop="4dp" android:paddingBottom="8dp" android:text="@string/address_hint" android:textColor="@color/hint" android:textSize="12sp"/>
 </LinearLayout>

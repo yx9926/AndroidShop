@@ -13,8 +13,10 @@ public final class RetrofitClient {
         session = manager;
         OkHttpClient http = new OkHttpClient.Builder().addInterceptor(chain -> {
             var request = chain.request();
-            String path = request.url().encodedPath();
-            if (!path.startsWith("/api/cart") && !path.startsWith("/api/orders")) {
+            String url = request.url().toString();
+            if (!url.startsWith(ApiConfig.BASE_URL + "api/member/")
+                    && !url.startsWith(ApiConfig.BASE_URL + "api/cart")
+                    && !url.startsWith(ApiConfig.BASE_URL + "api/orders")) {
                 return chain.proceed(request);
             }
             String token = manager.token();

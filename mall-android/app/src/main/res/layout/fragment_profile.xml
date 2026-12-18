@@ -1,30 +1,74 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="@dimen/space" android:orientation="vertical">
-        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content"
+<com.example.mall.ui.shared.FadeScrollView android:id="@+id/profileScroll" xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/page" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/space" android:id="@+id/profileHeader" android:background="@drawable/bg_profile_header">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <ImageView android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/nav_profile_on" android:padding="16dp"
+                    android:background="@drawable/bg_avatar" android:importantForAccessibility="no"/>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="14dp" android:orientation="vertical">
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical">
+                        <TextView android:id="@+id/username" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@style/MallTitle" android:textStyle="bold"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:paddingHorizontal="7dp" android:paddingVertical="3dp"
+                            android:background="@drawable/bg_badge" android:text="@string/member_level" android:textColor="@color/brand" android:textSize="11sp" android:textStyle="bold"/>
+                    </LinearLayout>
+                    <TextView android:id="@+id/account" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="@color/secondary" android:textSize="12sp"/>
+                </LinearLayout>
+                <ImageButton android:id="@+id/settings" android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_settings" android:background="@android:color/transparent" android:contentDescription="@string/settings" android:padding="10dp"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:gravity="center" android:orientation="horizontal">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/favoriteCount" android:text="0" android:textColor="@color/ink" android:textSize="20sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/favorites" android:textColor="@color/secondary" android:textSize="12sp"/>
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/visits" android:text="0" android:textColor="@color/ink" android:textSize="20sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/footprints" android:textColor="@color/secondary" android:textSize="12sp"/>
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/couponCount" android:text="0" android:textColor="@color/ink" android:textSize="20sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/coupons" android:textColor="@color/secondary" android:textSize="12sp"/>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="@dimen/space"
             app:cardCornerRadius="@dimen/radius" app:cardElevation="0dp" app:strokeWidth="0dp" app:cardBackgroundColor="@color/card">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="20dp" android:background="@color/brand_soft">
-                <ImageView android:layout_width="56dp" android:layout_height="56dp"
-                    android:src="@drawable/nav_profile_on" android:background="@drawable/bg_card"
-                    android:padding="12dp" android:importantForAccessibility="no"/>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="16dp">
-                    <TextView android:id="@+id/username" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/MallTitle"/>
-                    <TextView android:id="@+id/account" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/secondary"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/space">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="我的订单" android:textColor="@color/ink" android:textSize="16sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/orders" android:minHeight="44dp" android:gravity="center" android:text="@string/all_orders" android:textColor="@color/secondary" android:textSize="12sp"/>
+                </LinearLayout>
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="horizontal">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:id="@+id/pay" android:drawableTop="@drawable/order_pay" android:drawablePadding="6dp" android:drawableTint="@color/brand" android:text="待付款" android:textColor="@color/secondary" android:textSize="13sp"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:id="@+id/send" android:drawableTop="@drawable/order_send" android:drawablePadding="6dp" android:drawableTint="@color/brand" android:text="待发货" android:textColor="@color/secondary" android:textSize="13sp"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:id="@+id/receive" android:drawableTop="@drawable/order_receive" android:drawablePadding="6dp" android:drawableTint="@color/brand" android:text="待收货" android:textColor="@color/secondary" android:textSize="13sp"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:id="@+id/finishOrder" android:drawableTop="@drawable/order_finish" android:drawablePadding="6dp" android:drawableTint="@color/brand" android:text="待完成" android:textColor="@color/secondary" android:textSize="13sp"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:id="@+id/done" android:drawableTop="@drawable/order_done" android:drawablePadding="6dp" android:drawableTint="@color/brand" android:text="已完成" android:textColor="@color/secondary" android:textSize="13sp"/>
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-        <com.google.android.material.button.MaterialButton android:id="@+id/orders" android:layout_width="match_parent" android:layout_height="wrap_content"
-            style="@style/Widget.Material3.Button.TextButton" android:layout_marginTop="10dp"
-            app:backgroundTint="@color/card" android:gravity="start|center_vertical" android:paddingHorizontal="20dp"
-            android:minHeight="60dp" android:textColor="@color/ink" app:cornerRadius="@dimen/radius"
-            android:text="@string/orders" app:icon="@drawable/ic_forward" app:iconGravity="end" app:iconTint="@color/secondary"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/shipping" android:layout_width="match_parent" android:layout_height="wrap_content"
-            style="@style/Widget.Material3.Button.TextButton" android:layout_marginTop="10dp"
-            app:backgroundTint="@color/card" android:gravity="start|center_vertical" android:paddingHorizontal="20dp"
-            android:minHeight="60dp" android:textColor="@color/ink" app:cornerRadius="@dimen/radius"
-            android:text="@string/shipping" app:icon="@drawable/ic_forward" app:iconGravity="end" app:iconTint="@color/secondary"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/logout" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp" android:text="@string/logout"
-            style="@style/Widget.Material3.Button.OutlinedButton" app:cornerRadius="10dp"/>
+
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="@dimen/space" android:layout_marginBottom="@dimen/space"
+            app:cardCornerRadius="@dimen/radius" app:cardElevation="0dp" app:strokeWidth="0dp" app:cardBackgroundColor="@color/card">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="6dp">
+                <com.google.android.material.button.MaterialButton android:id="@+id/messages" android:layout_width="match_parent" android:layout_height="56dp" style="@style/Widget.Material3.Button.TextButton"
+                    android:gravity="start|center_vertical" android:paddingHorizontal="@dimen/space" android:text="消息中心" android:textColor="@color/ink" app:icon="@drawable/ic_forward" app:iconGravity="end" app:iconTint="@color/secondary"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/shipping" android:layout_width="match_parent" android:layout_height="56dp" style="@style/Widget.Material3.Button.TextButton"
+                    android:gravity="start|center_vertical" android:paddingHorizontal="@dimen/space" android:text="@string/shipping" android:textColor="@color/ink" app:icon="@drawable/ic_forward" app:iconGravity="end" app:iconTint="@color/secondary"/>
+                <com.google.android.material.button.MaterialButton android:layout_width="match_parent" android:layout_height="56dp" style="@style/Widget.Material3.Button.TextButton"
+                    android:gravity="start|center_vertical" android:paddingHorizontal="@dimen/space" android:id="@+id/service" android:text="@string/service" android:textColor="@color/ink" app:icon="@drawable/ic_forward" app:iconGravity="end" app:iconTint="@color/secondary"/>
+                <com.google.android.material.button.MaterialButton android:layout_width="match_parent" android:layout_height="56dp" style="@style/Widget.Material3.Button.TextButton"
+                    android:gravity="start|center_vertical" android:paddingHorizontal="@dimen/space" android:id="@+id/about" android:text="关于商城" android:textColor="@color/ink" app:icon="@drawable/ic_forward" app:iconGravity="end" app:iconTint="@color/secondary"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <TextView android:id="@+id/suggestionTitle" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center" android:text="猜你喜欢　　　　换一批 ↻" android:textStyle="bold" android:textColor="@color/ink" android:visibility="gone"/>
+        <LinearLayout android:id="@+id/suggestions" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="6dp"
+            android:visibility="gone"/>
+        <TextView android:id="@+id/profileEnd" android:layout_width="match_parent" android:layout_height="48dp"
+            android:gravity="center" android:text="@string/list_end" android:textColor="@color/hint"
+            android:textSize="12sp" android:visibility="gone"/>
     </LinearLayout>
-</ScrollView>
+</com.example.mall.ui.shared.FadeScrollView>

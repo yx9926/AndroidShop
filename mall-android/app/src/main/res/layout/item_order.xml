@@ -3,13 +3,15 @@
     android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="6dp" app:cardCornerRadius="@dimen/radius"
     app:cardBackgroundColor="@color/card" app:strokeWidth="0dp" app:cardElevation="0dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/space" android:foreground="?attr/selectableItemBackground">
+        <TextView android:id="@+id/orderState" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp" android:textColor="@color/brand" android:textStyle="bold" android:textSize="15sp"/>
         <TextView android:id="@+id/time" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/MallTitle"/>
         <TextView android:id="@+id/number" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginVertical="8dp" android:textSize="12sp" android:textColor="@color/secondary"/>
         <include layout="@layout/divider"/>
         <LinearLayout android:paddingTop="10dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
             <TextView android:id="@+id/total" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                 android:textAppearance="@style/MallPrice"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/view_detail" android:textColor="@color/brand"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/openOrder" android:text="@string/view_detail" android:textColor="@color/brand"/>
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

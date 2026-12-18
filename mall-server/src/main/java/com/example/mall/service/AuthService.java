@@ -18,11 +18,15 @@ public class AuthService {
     private final TokenManager tokens;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    public AuthService(UserRepository users, TokenManager tokens) {
+    private final MemberService members;
+
+    public AuthService(UserRepository users, TokenManager tokens, MemberService members) {
+        this.members = members;
         this.users = users;
         this.tokens = tokens;
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public Long register(Credentials input) {
         if (input.username() == null || input.username().isBlank() || input.username().strip().length() > 40
                 || input.password() == null || input.password().isBlank() || input.password().length() < 6
@@ -33,7 +37,9 @@ public class AuthService {
         user.username = input.username().strip();
         user.passwordHash = encoder.encode(input.password());
         try {
-            return users.saveAndFlush(user).id;
+            users.saveAndFlush(user);
+            members.welcome(user.id);
+            return user.id;
         } catch (DataIntegrityViolationException ex) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "用户名已存在");
         }

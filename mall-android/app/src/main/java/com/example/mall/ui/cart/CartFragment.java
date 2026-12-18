@@ -1,9 +1,10 @@
 package com.example.mall.ui.cart;
 
+import com.example.mall.ui.shared.ScrollFade;
 import android.content.Intent;
 import android.os.Bundle;
+import com.example.mall.ui.shared.Feedback;
 import android.view.*;
-import android.widget.Toast;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.*;
 import com.example.mall.R;
@@ -19,6 +20,7 @@ import java.math.BigDecimal;
 import java.util.*;
 import retrofit2.Call;
 import static com.example.mall.network.RetrofitClient.API;
+import com.example.mall.ui.shared.PriceFormatter;
 
 public class CartFragment extends Fragment implements CartAdapter.Actions {
     private FragmentListBinding ui;
@@ -31,6 +33,13 @@ public class CartFragment extends Fragment implements CartAdapter.Actions {
 
     @Override public void onViewCreated(View view, Bundle state) {
         ui = FragmentListBinding.bind(view);
+        MainActivity host = (MainActivity) requireActivity();
+        host.reserveNavigationSpace(this, ui.emptyContent);
+        ui.browse.setOnClickListener(v -> host.showHome());
+        ui.emptyScroll.setOnScrollChangeListener((v, x, y, oldX, oldY) -> {
+            ScrollFade.header(ui.intro, y - ui.intro.getTop());
+        });
+        host.reserveNavigationSpace(this, ui.bar);
         ui.products.setLayoutManager(new LinearLayoutManager(requireContext()));
         ui.products.setAdapter(adapter);
         var config = getResources().getConfiguration();
@@ -62,12 +71,20 @@ public class CartFragment extends Fragment implements CartAdapter.Actions {
         if (!busy) load();
     }
 
+    private Call<?> suggestions;
+
     private void load() {
+        if (suggestions != null) suggestions.cancel();
+        ui.suggestionTitle.setVisibility(View.GONE);
+        ui.emptyScroll.setVisibility(View.GONE);
+        ui.suggestions.removeAllViews();
+        ui.end.setVisibility(View.GONE);
+        ui.products.setVisibility(View.VISIBLE);
         lines.clear();
         setBusy(true);
         ui.status.setVisibility(View.VISIBLE);
         ui.status.setCompoundDrawables(null, null, null, null);
-        ui.status.setText(R.string.loading);
+        Feedback.status(ui.status, "正在加载购物车…", false);
         ui.retry.setVisibility(View.GONE);
         var call = API.cart();
         pending = call;
@@ -75,19 +92,23 @@ public class CartFragment extends Fragment implements CartAdapter.Actions {
             @Override public void success(List<CartLine> data) {
                 lines.addAll(data);
                 setBusy(false);
-                ui.status.setVisibility(lines.isEmpty() ? View.VISIBLE : View.GONE);
+                ui.status.setVisibility(View.GONE);
                 if (lines.isEmpty()) {
-                    ui.status.setCompoundDrawablesWithIntrinsicBounds(0, R.drawable.ic_package, 0, 0);
-                    ui.status.setText(R.string.cart_empty);
-                    ui.retry.setText(R.string.shopping);
-                    ui.retry.setVisibility(View.VISIBLE);
-                    ui.retry.setOnClickListener(v -> ((MainActivity) requireActivity()).showHome());
+                    ui.products.setVisibility(View.GONE);
+                    ui.emptyScroll.setVisibility(View.VISIBLE);
+                    ui.emptyScroll.scrollTo(0, 0);
+                    var current = ui;
+                    suggestions = com.example.mall.ui.shared.Suggestions.rows(ui.suggestionTitle,
+                            ui.suggestions, ui.end, "cartPicks", () -> {
+                                if (ui == current && !busy) load();
+                            });
                 }
             }
 
             @Override public void failure(String message) {
                 busy = false;
-                ui.status.setText(message);
+                Feedback.status(ui.status, getString(R.string.failed).equals(message)
+                        ? "购物车暂时无法同步，联网后请重新加载" : message, true);
                 ui.retry.setText(R.string.retry);
                 ui.retry.setVisibility(View.VISIBLE);
                 ui.retry.setOnClickListener(v -> load());
@@ -111,7 +132,7 @@ public class CartFragment extends Fragment implements CartAdapter.Actions {
         ui.bar.setVisibility(lines.isEmpty() ? View.GONE : View.VISIBLE);
         ui.all.setChecked(eligible > 0 && lines.stream().filter(CartLine::available).allMatch(l -> l.checked));
         ui.all.setEnabled(!busy && eligible > 0);
-        ui.total.setText(getString(R.string.total, total));
+        PriceFormatter.setTotal(ui.total, total);
         ui.settle.setText(getString(R.string.cart_count, count));
         ui.settle.setEnabled(!busy && count > 0);
         adapter.setBusy(value);
@@ -148,7 +169,7 @@ public class CartFragment extends Fragment implements CartAdapter.Actions {
     }
 
     private void refreshAfterFailure(String message) {
-        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+        Feedback.error(ui.getRoot(), message);
         load();
     }
 
@@ -159,7 +180,7 @@ public class CartFragment extends Fragment implements CartAdapter.Actions {
                     setBusy(true);
                     var call = API.remove(line.id);
                     pending = call;
-                    call.enqueue(new ApiCallback<>() {
+                    call.enqueue(new ApiCallback.Empty() {
                         @Override public void success(Void ignored) { load(); }
                         @Override public void failure(String message) { refreshAfterFailure(message); }
                     });
@@ -168,6 +189,7 @@ public class CartFragment extends Fragment implements CartAdapter.Actions {
 
     @Override public void onDestroyView() {
         if (pending != null) pending.cancel();
+        if (suggestions != null) suggestions.cancel();
         ui.products.setAdapter(null);
         busy = false;
         ui = null;

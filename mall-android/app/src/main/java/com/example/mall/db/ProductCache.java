@@ -22,7 +22,11 @@ public final class ProductCache extends SQLiteOpenHelper {
         return instance;
     }
 
-    private ProductCache(Context context) { super(context, "catalog.db", null, 1); }
+    private ProductCache(Context context) { super(context, databaseName(com.example.mall.network.ApiConfig.BASE_URL), null, 1); }
+
+    static String databaseName(String baseUrl) {
+        return "catalog-" + okio.ByteString.encodeUtf8(baseUrl).sha256().hex() + ".db";
+    }
 
     @Override public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE catalog (id INTEGER PRIMARY KEY, data TEXT NOT NULL)");

@@ -16,9 +16,20 @@ public class AdminController {
         this.service = service;
     }
 
+    @PostMapping("/{id}/gallery")
+    public Result<Product> gallery(@PathVariable long id, @RequestParam(required=false) org.springframework.web.multipart.MultipartFile image,
+                                   @RequestParam(defaultValue="false") boolean clear) {
+        return Result.ok(service.gallery(id, image, clear));
+    }
+
     @GetMapping
     public Result<List<Product>> all() {
         return Result.ok(service.all());
+    }
+
+    @GetMapping("/{id}/capacity")
+    public Result<Long> capacity(@PathVariable long id) {
+        return Result.ok(service.capacity(id));
     }
 
     @PatchMapping("/{id}/publication")

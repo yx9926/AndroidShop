@@ -1,13 +1,14 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
-    android:gravity="center_vertical" android:padding="@dimen/space" android:background="@drawable/brand_tile"
-    android:layout_margin="6dp" android:foreground="?attr/selectableItemBackground">
-    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
-        <TextView android:id="@+id/badge" android:paddingHorizontal="8dp" android:paddingVertical="3dp" android:background="@drawable/bg_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/brand" android:textSize="12sp" android:textStyle="bold"/>
-        <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginVertical="4dp"
-            android:textAppearance="@style/MallTitle" android:maxLines="2" android:ellipsize="end"/>
-        <TextView android:id="@+id/price" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/MallPrice"/>
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal"
+    android:gravity="center_vertical" android:paddingHorizontal="@dimen/space" android:paddingVertical="@dimen/carousel_size_4dp"
+     android:foreground="?attr/selectableItemBackground">
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingEnd="@dimen/carousel_size_10dp" android:paddingBottom="@dimen/carousel_size_18dp">
+        <TextView android:id="@+id/badge" android:maxLines="1" android:ellipsize="end" android:paddingHorizontal="@dimen/carousel_size_8dp" android:paddingVertical="@dimen/carousel_size_3dp" android:background="@drawable/bg_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/brand" android:textSize="@dimen/carousel_size_12sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/name" android:includeFontPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginVertical="@dimen/carousel_size_4dp"
+            android:textColor="@color/carousel_text" android:textSize="@dimen/carousel_size_18sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end"/>
+        <TextView android:id="@+id/price" android:includeFontPadding="false" android:maxLines="1"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="@dimen/carousel_size_10sp" android:autoSizeMaxTextSize="@dimen/carousel_size_20sp" android:autoSizeStepGranularity="@dimen/carousel_size_1sp" android:layout_width="match_parent" android:layout_height="@dimen/carousel_size_27dp" android:gravity="center_vertical" android:textColor="@color/carousel_text" android:textStyle="bold" android:textSize="@dimen/carousel_size_20sp"/>
     </LinearLayout>
-    <ImageView android:id="@+id/icon" android:layout_width="98dp" android:layout_height="98dp" android:background="@drawable/bg_card" android:clipToOutline="true"
+    <ImageView android:id="@+id/icon" android:layout_width="@dimen/carousel_size_118dp" android:layout_height="@dimen/carousel_size_118dp" android:background="@drawable/bg_card" android:clipToOutline="true"
         android:importantForAccessibility="no" android:scaleType="fitCenter"/>
 </LinearLayout>

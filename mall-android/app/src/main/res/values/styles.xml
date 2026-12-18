@@ -8,17 +8,18 @@
         <item name="android:textStyle">bold</item>
     </style>
     <style name="MallToolbar" parent="Widget.Material3.Toolbar">
-        <item name="android:background">@color/page</item>
+        <item name="android:background">@color/card</item>
         <item name="android:elevation">0dp</item>
         <item name="titleCentered">false</item>
         <item name="titleTextAppearance">@style/MallTitle</item>
         <item name="contentInsetStartWithNavigation">0dp</item>
     </style>
     <style name="MallButton" parent="Widget.Material3.Button">
-        <item name="cornerRadius">10dp</item>
-        <item name="android:minHeight">48dp</item>
+        <item name="cornerRadius">@dimen/pill_radius</item>
+        <item name="android:minHeight">46dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
+        <item name="android:textStyle">bold</item>
     </style>
     <style name="MallCaption" parent="TextAppearance.Material3.BodySmall">
         <item name="android:textColor">@color/secondary</item>
@@ -34,6 +35,16 @@
     </style>
     <style name="MallNavigation" parent="TextAppearance.Material3.LabelMedium">
         <item name="android:textSize">12sp</item>
+    </style>
+    <style name="MallInputLayout" parent="Widget.Material3.TextInputLayout.FilledBox">
+        <item name="boxBackgroundColor">@color/input</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">0dp</item>
+        <item name="boxCornerRadiusTopStart">10dp</item>
+        <item name="boxCornerRadiusTopEnd">10dp</item>
+        <item name="boxCornerRadiusBottomStart">10dp</item>
+        <item name="boxCornerRadiusBottomEnd">10dp</item>
+        <item name="hintTextColor">@color/hint</item>
     </style>
     <style name="MallTransitions" parent="@android:style/Animation.Activity">
         <item name="android:activityOpenEnterAnimation">@anim/enter</item>

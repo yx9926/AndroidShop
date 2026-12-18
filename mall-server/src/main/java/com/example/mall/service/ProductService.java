@@ -14,10 +14,12 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional(readOnly = true)
 public class ProductService {
     public static final String COVER_PATH = "/api/covers/";
+    private final OssCovers oss;
     private final ProductRepository products;
     private final ProductImageRepository images;
 
-    public ProductService(ProductRepository products, ProductImageRepository images) {
+    public ProductService(ProductRepository products, ProductImageRepository images, OssCovers oss) {
+        this.oss = oss;
         this.images = images;
         this.products = products;
     }
@@ -34,6 +36,7 @@ public class ProductService {
     }
 
     public ProductImage cover(String id) {
+        if (id.startsWith("oss-")) return oss.read(id);
         return images.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 }

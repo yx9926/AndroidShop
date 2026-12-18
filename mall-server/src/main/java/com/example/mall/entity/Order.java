@@ -38,4 +38,19 @@ public class Order {
 
     @Column(nullable = false)
     public LocalDateTime createdAt;
+
+    public enum Status { 待付款, 待发货, 待收货, 待完成, 已完成, 已取消, 退款审核中, 已退款 }
+
+    // Existing orders predate simulated payments. Only new checkouts start unpaid.
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "varchar(16) default '已完成'")
+    public Status status = Status.待付款;
+
+    public LocalDateTime closedAt, refundAt;
+    public String closeReason, refundReason, refundResult, beforeRefund;
+    public Long couponId;
+    @Column(precision=12, scale=2)
+    public BigDecimal discount;
+
+    public LocalDateTime paidAt, shippedAt, receivedAt, completedAt;
 }

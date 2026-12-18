@@ -1,5 +1,6 @@
 <resources>
-    <style name="Theme.Mall" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.Mall" parent="MallBase"/>
+    <style name="MallBase" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/brand</item>
         <item name="colorOnPrimary">@color/on_brand</item>
         <item name="colorPrimaryContainer">@color/brand_soft</item>
@@ -17,5 +18,8 @@
         <item name="android:windowAnimationStyle">@style/MallTransitions</item>
         <item name="colorSurface">@color/card</item>
         <item name="android:windowBackground">@color/page</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

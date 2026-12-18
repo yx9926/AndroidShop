@@ -1,19 +1,25 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="6dp" app:cardBackgroundColor="@color/card"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="4dp" app:cardBackgroundColor="@color/card"
     app:cardCornerRadius="@dimen/radius" app:cardElevation="0dp" app:strokeWidth="0dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="10dp" android:foreground="?attr/selectableItemBackground">
-        <ImageView android:id="@+id/icon" android:layout_width="match_parent"
-            android:layout_height="@dimen/image_height" android:scaleType="fitCenter"
-            android:background="@drawable/bg_cover" android:clipToOutline="true" android:importantForAccessibility="no"/>
+        <com.example.mall.ui.shared.SquareFrame android:layout_width="match_parent" android:layout_height="wrap_content">
+            <ImageView android:id="@+id/icon" android:layout_width="match_parent"
+                android:layout_height="match_parent" android:scaleType="centerCrop"
+                android:background="@drawable/bg_cover" android:clipToOutline="true" android:importantForAccessibility="no"/>
+            <TextView android:id="@+id/promo" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_margin="8dp" android:paddingHorizontal="7dp" android:paddingVertical="3dp"
+                android:background="@drawable/bg_badge" android:textColor="@color/brand" android:textSize="11sp"
+                android:textStyle="bold" android:text="@string/free_shipping"/>
+        </com.example.mall.ui.shared.SquareFrame>
         <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/gap"
             android:textAppearance="@style/MallItem" android:maxLines="2" android:ellipsize="end"/>
 
         <TextView android:id="@+id/info" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/MallCaption" android:layout_marginTop="3dp" android:maxLines="1" android:ellipsize="end"/>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="4dp" android:baselineAligned="false">
             <TextView android:id="@+id/price" android:layout_width="0dp" android:layout_weight="1"
                 android:layout_height="wrap_content" android:textAppearance="@style/MallPrice"/>
-            <ImageButton android:id="@+id/add" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginTop="4dp"
+            <ImageButton android:id="@+id/add" android:layout_width="44dp" android:layout_height="44dp"
                 android:src="@drawable/nav_cart_off" android:contentDescription="@string/add_cart"
                 android:background="@drawable/add_ripple" android:padding="10dp" android:visibility="gone"/>
         </LinearLayout>

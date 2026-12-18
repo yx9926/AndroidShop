@@ -8,7 +8,12 @@ public final class SessionManager {
     private final SharedPreferences prefs;
 
     public SessionManager(Context context) {
-        prefs = context.getSharedPreferences("session", Context.MODE_PRIVATE);
+        this(context, com.example.mall.network.ApiConfig.BASE_URL);
+    }
+
+    SessionManager(Context context, String endpoint) {
+        String scope = okio.ByteString.encodeUtf8(endpoint).sha256().hex();
+        prefs = context.getSharedPreferences("session-" + scope, Context.MODE_PRIVATE);
     }
 
     public String token() { return prefs.getString("token", ""); }

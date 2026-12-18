@@ -1,0 +1,8 @@
+<FrameLayout android:id="@+id/carouselHeader" xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="@dimen/carousel_size_168dp" android:layout_margin="@dimen/carousel_size_4dp"
+    android:background="@drawable/brand_tile" android:clipToOutline="true">
+    <androidx.viewpager2.widget.ViewPager2 android:id="@+id/pager"
+        android:layout_width="match_parent" android:layout_height="match_parent"/>
+    <LinearLayout android:id="@+id/dots" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start" android:layout_marginStart="@dimen/carousel_size_16dp" android:layout_marginBottom="@dimen/carousel_size_12dp"/>
+</FrameLayout>

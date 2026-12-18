@@ -1,12 +1,12 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/page">
     <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="wrap_content"
         app:title="@string/checkout" app:navigationIcon="@drawable/ic_back" app:navigationIconTint="@color/ink"
         app:navigationContentDescription="@string/back" app:titleTextAppearance="@style/MallTitle"/>
-    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+    <com.example.mall.ui.shared.FadeScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/space">
-            <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
+            <TextView android:id="@+id/status" android:layout_marginVertical="8dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
                 android:accessibilityLiveRegion="polite" android:textColor="@color/secondary" android:paddingVertical="8dp"/>
             <Button android:id="@+id/retry" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:text="@string/retry"/>
             <LinearLayout android:id="@+id/body" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_card"
@@ -14,27 +14,32 @@
                 <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textAppearance="@style/MallTitle"/>
                 <TextView android:id="@+id/info" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textColor="@color/secondary"/>
                 <LinearLayout android:id="@+id/items" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
-                <com.google.android.material.textfield.TextInputLayout android:id="@+id/quantityBox" android:layout_width="match_parent" android:layout_height="wrap_content"
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/quantityBox" android:layout_width="match_parent" android:layout_height="@dimen/input_height"
                     android:layout_marginTop="@dimen/space" android:hint="@string/quantity"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+                    style="@style/MallInputLayout">
                     <com.google.android.material.textfield.TextInputEditText android:id="@+id/quantity" android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:inputType="number" android:maxLength="9"/>
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
+            <TextView android:id="@+id/coupon" android:layout_width="match_parent" android:layout_height="52dp"
+                android:layout_marginTop="12dp" android:paddingHorizontal="16dp" android:background="@drawable/bg_card"
+                android:textColor="@color/brand" android:gravity="center_vertical" android:text="正在查询优惠券…" android:drawableEnd="@drawable/ic_forward"/>
+            <TextView android:id="@+id/selectAddress" android:layout_width="match_parent" android:layout_height="48dp"
+                android:gravity="end|center_vertical" android:textColor="@color/brand" android:text="选择已有地址  ›"/>
             <include android:id="@+id/shipping" layout="@layout/form_address"/>
         </LinearLayout>
-    </ScrollView>
+    </com.example.mall.ui.shared.FadeScrollView>
     <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/progress"
         android:layout_width="match_parent" android:layout_height="wrap_content" android:indeterminate="true"
         android:visibility="gone" app:trackThickness="3dp" app:indicatorColor="@color/brand"/>
     <include layout="@layout/divider"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"
+    <LinearLayout android:id="@+id/bottomActions" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/space" android:paddingVertical="8dp" android:background="@color/card">
         <TextView android:id="@+id/total" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="wrap_content" android:textAppearance="@style/MallPrice"/>
         <com.google.android.material.button.MaterialButton android:id="@+id/submit" android:layout_width="0dp"
             android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="48dp"
-            android:enabled="false" app:cornerRadius="10dp" android:text="@string/order_submit"
-            android:layout_marginStart="10dp" app:backgroundTint="@color/action_fill" android:textColor="@color/on_action"/>
+            android:enabled="false" app:cornerRadius="@dimen/pill_radius" android:text="@string/order_submit"
+            android:layout_marginStart="10dp" android:background="@drawable/bg_action_gradient" app:backgroundTint="@null" android:textColor="@color/on_brand"/>
     </LinearLayout>
 </LinearLayout>

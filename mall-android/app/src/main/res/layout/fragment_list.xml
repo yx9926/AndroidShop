@@ -1,22 +1,49 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
-    <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="@dimen/space"
+    <TextView android:id="@+id/status" android:layout_marginVertical="8dp" android:layout_marginHorizontal="16dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="@dimen/space"
         android:gravity="center" android:textColor="@color/secondary"/>
     <com.google.android.material.button.MaterialButton android:id="@+id/retry"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal" android:text="@string/retry"/>
-    <androidx.recyclerview.widget.RecyclerView android:id="@+id/products"
+    <com.example.mall.ui.shared.MallList android:id="@+id/products"
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:paddingHorizontal="6dp" android:clipToPadding="false"/>
+    <com.example.mall.ui.shared.FadeScrollView android:id="@+id/emptyScroll" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:visibility="gone" android:scrollbars="none">
+        <LinearLayout android:id="@+id/emptyContent" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="6dp">
+            <LinearLayout android:id="@+id/intro" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center" android:orientation="vertical" android:layout_margin="6dp"
+                android:background="@drawable/brand_tile" android:paddingVertical="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:drawableTop="@drawable/ic_package" android:gravity="center" android:text="@string/cart_empty"
+                    android:textStyle="bold" android:textColor="@color/ink" android:textSize="16sp"/>
+                <Button android:id="@+id/browse" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:text="@string/shopping" android:paddingHorizontal="28dp" app:cornerRadius="26dp"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/suggestionTitle" android:layout_width="match_parent" android:layout_height="52dp"
+                android:gravity="center_vertical" android:paddingHorizontal="8dp" android:visibility="gone"
+                android:background="?attr/selectableItemBackground">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:text="为你推荐" android:textAppearance="@style/MallTitle"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="换一批  ↻" android:textColor="@color/brand"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/suggestions" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical"/>
+            <TextView android:id="@+id/end" android:layout_width="match_parent" android:layout_height="48dp"
+                android:text="@string/list_end" android:gravity="center" android:textColor="@color/hint" android:visibility="gone"/>
+        </LinearLayout>
+    </com.example.mall.ui.shared.FadeScrollView>
     <include layout="@layout/divider"/>
     <LinearLayout android:id="@+id/bar" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:background="@color/card"
         android:orientation="horizontal" android:visibility="gone" android:paddingHorizontal="10dp" android:paddingVertical="8dp">
-        <CheckBox android:id="@+id/all" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/check_all"/>
+        <androidx.appcompat.widget.AppCompatCheckBox app:buttonCompat="@drawable/cart_check" app:buttonTint="@null" android:id="@+id/all" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/check_all"/>
         <TextView android:id="@+id/total" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="wrap_content" android:gravity="end" android:layout_marginHorizontal="8dp"
             android:textAppearance="@style/MallPrice"/>
         <Button android:id="@+id/settle" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:paddingHorizontal="12dp" android:text="@string/settle" app:cornerRadius="10dp"/>
+            android:paddingHorizontal="12dp" android:text="@string/settle" app:cornerRadius="24dp"/>
     </LinearLayout>
 </LinearLayout>

@@ -1,0 +1,7 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:enterFadeDuration="140" android:exitFadeDuration="120">
+    <item android:state_checked="true" android:drawable="@drawable/bg_navigation_pill"/>
+    <item android:state_pressed="true" android:drawable="@drawable/bg_navigation_pill"/>
+    <item android:state_focused="true" android:drawable="@drawable/bg_navigation_pill"/>
+    <item android:drawable="@android:color/transparent"/>
+</selector>

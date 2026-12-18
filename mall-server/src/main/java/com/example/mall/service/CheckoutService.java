@@ -28,9 +28,11 @@ public class CheckoutService {
     private final CartItemRepository cart;
     private final PurchaseGuard guard;
     private final ObjectMapper json;
+    private final MemberService members;
 
     public CheckoutService(OrderRepository orders, OrderItemRepository items, CartItemRepository cart,
-                           PurchaseGuard guard, ObjectMapper json) {
+                           PurchaseGuard guard, ObjectMapper json, MemberService members) {
+        this.members = members;
         this.orders = orders;
         this.items = items;
         this.cart = cart;
@@ -52,6 +54,7 @@ public class CheckoutService {
             return previous;
         }
 
+        if (input.expectedTotal() == null) throw invalid("请提供结算总金额");
         Order order = new Order();
         order.requestId = input.requestId();
         order.requestHash = hash;
@@ -78,17 +81,29 @@ public class CheckoutService {
             selected = cart.findByUserIdAndIdInOrderByProductId(userId, ids);
             if (selected.size() != ids.size() || selected.stream().anyMatch(i -> !i.checked))
                 throw invalid("购物车商品不存在或未勾选");
-            for (CartItem item : selected) lines.add(reserve(item.productId, item.quantity));
+            if (input.expectedPrices() == null || input.expectedPrices().size() != ids.size())
+                throw invalid("请提供每个购物车项的单价");
+            for (CartItem item : selected) {
+                BigDecimal expected = input.expectedPrices().get(item.id);
+                if (expected == null) throw invalid("缺少购物车项单价");
+                OrderItem line = reserve(item.productId, item.quantity);
+                if (expected.compareTo(line.price) != 0)
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "金额已变化，请重新确认订单");
+                lines.add(line);
+            }
         }
 
         for (OrderItem line : lines) {
             order.total = order.total.add(line.price.multiply(BigDecimal.valueOf(line.quantity)));
         }
         if (order.total.compareTo(new BigDecimal("9999999999.99")) > 0) throw invalid("订单金额超出上限");
-        if (input.expectedTotal() != null && input.expectedTotal().compareTo(order.total) != 0) {
+        var voucher = members.apply(order, input.couponId());
+        if (input.expectedTotal().compareTo(order.total) != 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "金额已变化，请重新确认订单");
         }
         orders.save(order);
+        if (voucher != null) voucher.orderId = order.id;
+        members.notifyUser(userId, order.id, "订单已提交，请在 30 分钟内付款");
         for (OrderItem line : lines) line.orderId = order.id;
         items.saveAll(lines);
         cart.deleteAll(selected);

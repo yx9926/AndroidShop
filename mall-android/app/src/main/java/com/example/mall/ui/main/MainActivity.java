@@ -3,6 +3,9 @@ package com.example.mall.ui.main;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
+import androidx.lifecycle.MutableLiveData;
 import android.widget.Toast;
 import androidx.fragment.app.Fragment;
 import com.example.mall.R;
@@ -21,14 +24,20 @@ import static com.example.mall.network.RetrofitClient.*;
 
 public class MainActivity extends Screen implements SharedPreferences.OnSharedPreferenceChangeListener {
     private ActivityMainBinding binding;
+    private int navigationGap;
+    private final MutableLiveData<Integer> navigationSpace = new MutableLiveData<>(0);
     private boolean leaving;
     private Call<?> validation;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
+        navigationGap = ((ViewGroup.MarginLayoutParams) binding.navigation.getLayoutParams()).bottomMargin;
+        binding.navigation.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> updateNavigationSpace());
         content(binding.getRoot());
+        requireSecondBack();
         binding.navigation.setOnItemSelectedListener(item -> {
+            resetExit();
             int id = item.getItemId();
             if (getSupportFragmentManager().isStateSaved()) return false;
             Fragment page = id == R.id.category ? new CategoryFragment()
@@ -40,7 +49,7 @@ public class MainActivity extends Screen implements SharedPreferences.OnSharedPr
             binding.toolbar.setTitle(item.getTitle());
             return true;
         });
-        if (state == null) showHome();
+        if (state == null) selectPage(getIntent());
         binding.navigation.setOnItemReselectedListener(item -> {});
         if (!session.token().isEmpty()) {
             var check = API.cart();
@@ -59,8 +68,45 @@ public class MainActivity extends Screen implements SharedPreferences.OnSharedPr
         binding.toolbar.setTitle(binding.navigation.getMenu().findItem(binding.navigation.getSelectedItemId()).getTitle());
     }
 
+    @Override protected int bottomInset(int bottom, boolean keyboard) {
+        if (keyboard) return bottom;
+        // Let content draw behind the gesture handle. Only the floating bar needs clearance.
+        var margins = (ViewGroup.MarginLayoutParams) binding.navigation.getLayoutParams();
+        if (margins.bottomMargin != navigationGap + bottom) {
+            margins.bottomMargin = navigationGap + bottom;
+            binding.navigation.setLayoutParams(margins);
+        }
+        return 0;
+    }
+
     @Override protected void onKeyboard(boolean visible) {
-        binding.navigation.setVisibility(visible ? android.view.View.GONE : android.view.View.VISIBLE);
+        binding.navigation.setVisibility(visible ? View.GONE : View.VISIBLE);
+        updateNavigationSpace();
+    }
+
+    private void updateNavigationSpace() {
+        View nav = binding.navigation;
+        var margins = (ViewGroup.MarginLayoutParams) nav.getLayoutParams();
+        int space = nav.getVisibility() == View.VISIBLE
+                ? nav.getHeight() + margins.topMargin + margins.bottomMargin : 0;
+        if (navigationSpace.getValue() != space) navigationSpace.setValue(space);
+    }
+
+    // Keep the list's own end caption and add clearance only at the end of scrolling.
+    public void reserveNavigationSpace(Fragment page, View target) {
+        int bottom = target.getPaddingBottom();
+        navigationSpace.observe(page.getViewLifecycleOwner(), space ->
+                target.setPadding(target.getPaddingLeft(), target.getPaddingTop(),
+                        target.getPaddingRight(), bottom + space));
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        selectPage(intent);
+    }
+
+    private void selectPage(Intent intent) {
+        binding.navigation.setSelectedItemId(intent.getBooleanExtra("cart", false) ? R.id.cart : R.id.home);
     }
 
     public void showHome() { binding.navigation.setSelectedItemId(R.id.home); }
@@ -84,7 +130,7 @@ public class MainActivity extends Screen implements SharedPreferences.OnSharedPr
         String token = session.token();
         leave(false);
         session.clearIfCurrent(token);
-        API.logout("Bearer " + token).enqueue(new ApiCallback<>() {
+        API.logout("Bearer " + token).enqueue(new ApiCallback.Empty() {
             @Override public void success(Void ignored) {}
             @Override public void failure(String message) {
                 // 离线时仍然完成本地退出。

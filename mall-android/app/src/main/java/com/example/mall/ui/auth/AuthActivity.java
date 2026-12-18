@@ -2,6 +2,7 @@ package com.example.mall.ui.auth;
 
 import android.content.Intent;
 import android.os.Bundle;
+import com.example.mall.ui.shared.Feedback;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Toast;
@@ -41,6 +42,7 @@ abstract class AuthActivity extends Screen {
         }
         binding = ActivityAuthBinding.inflate(getLayoutInflater());
         content(binding.getRoot());
+        if (!registering()) requireSecondBack();
         binding.title.setText(registering() ? R.string.register_title : R.string.login_title);
         binding.confirmBox.setVisibility(registering() ? View.VISIBLE : View.GONE);
         binding.switchMode.setText(registering() ? R.string.signin : R.string.signup);
@@ -74,7 +76,7 @@ abstract class AuthActivity extends Screen {
     private void error(String message) {
         busy(false);
         binding.error.setVisibility(View.VISIBLE);
-        binding.error.setText(message);
+        Feedback.status(binding.error, message, true);
     }
 
     private void submit() {
@@ -82,11 +84,11 @@ abstract class AuthActivity extends Screen {
         String name = binding.username.getText().toString().trim();
         String password = binding.password.getText().toString();
         if (name.isEmpty() || name.length() > 40) {
-            error("用户名应为 1 至 40 个字符");
+            error(name.isEmpty() ? "请输入用户名" : "用户名最多可填写 40 个字符");
             return;
         }
         if (password.trim().isEmpty() || password.length() < 6 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
-            error("密码至少 6 位，且不超过 72 字节");
+            error(password.trim().isEmpty() ? "请输入密码" : password.length() < 6 ? "密码至少需要 6 位" : "密码太长了，请缩短后再试");
             return;
         }
         if (registering() && !password.contentEquals(binding.confirm.getText())) {

@@ -88,3 +88,62 @@ td button { background:transparent }
   dialog { padding:16px; max-height:92dvh }
   footer { bottom:-16px }
 }
+
+#productPanel>section,#orderPanel>section { margin:0 0 18px; flex-wrap:wrap }
+#productPanel h1,#orderPanel h1 { margin-right:auto }
+main>.switcher { justify-content:flex-start; margin:22px 0 }
+#orderRows small { display:block; color:#66748a }
+#orderRows td:first-child { font-variant-numeric:tabular-nums }
+
+#orderRows td:first-child { display:table-cell; overflow-wrap:anywhere }
+#orderRows td:nth-child(4)::before,#orderRows td:nth-child(5)::before { content:none }
+@media(max-width:820px) {
+  #orderRows td:first-child { display:block; grid-column:1/-1 }
+}
+
+#galleryDialog { padding:24px; max-width:min(92vw,540px); overflow:auto }
+#galleryList { display:flex; flex-wrap:wrap; gap:8px }
+#galleryList img { width:78px; height:78px; object-fit:contain; background:#f4f6fa; border-radius:10px }
+#couponForm { padding:24px }
+#couponError { color:#c23e22 }
+main>.switcher { flex-wrap:wrap }
+#orderRows small { white-space:normal; overflow-wrap:anywhere }
+
+#carouselPanel>section { flex-wrap:wrap; margin-bottom:16px }
+#carouselPanel h1 { margin-right:auto }
+#carouselPanel .panel { margin-bottom:18px }
+#carouselPanel .panel:not(.scroll) { padding:20px }
+#carouselPanel h2 { font-size:16px; margin:0 0 14px }
+#carouselPanel p,#carouselForm p { color:#566680; line-height:1.65 }
+#carouselPanel p { margin-bottom:0 }
+#carouselPanel #carouselEmpty { padding:20px; text-align:center }
+#carouselPreview { display:flex; gap:14px; overflow:auto; padding-bottom:6px }
+#carouselPreview .slide { flex:0 0 min(100%,364px); aspect-ratio:364/168; container-type:inline-size;
+  display:flex; align-items:center; justify-content:space-between; border-radius:15px;
+  background:linear-gradient(135deg,#bc360c,#ff914c); color:white }
+#carouselPreview .slide:nth-child(2) { background:linear-gradient(135deg,#20376a,#6895dc) }
+#carouselPreview .slide:nth-child(3) { background:linear-gradient(135deg,#07594a,#67b79c) }
+#carouselPreview .slide:nth-child(4) { background:linear-gradient(135deg,#832348,#ed8490) }
+#carouselPreview .slide>div { min-width:0; margin:0 3cqw 0 5cqw }
+#carouselPreview .slide img,#carouselPreview .slide .placeholder { width:32cqw; height:32cqw; margin-right:5cqw; object-fit:contain; background:white; border-radius:3cqw }
+#carouselPreview .slide span,#carouselPreview .slide b { display:block; width:fit-content; max-width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+#carouselPreview .slide span { color:#bc360c; background:white; padding:1cqw 2cqw; font-size:3.3cqw; border-radius:3cqw }
+#carouselPanel .placeholder,#carouselProduct .placeholder { display:grid; place-items:center; font-size:12px; line-height:1.2 }
+#carouselPreview .slide strong { color:white; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; margin:1cqw 0; font-size:4.8cqw; line-height:1.25 }
+#carouselPreview .slide b { font-size:5cqw }
+#carouselProduct,.carouselGoods { display:flex; align-items:center; gap:10px; overflow-wrap:anywhere }
+#carouselProduct { margin-top:12px }
+#carouselForm #carouselError { color:#b52525 }
+#carouselForm footer { justify-content:flex-end }
+#carouselRows td:first-child { display:table-cell }
+#carouselRows td:nth-child(4)::before,#carouselRows td:nth-child(5)::before { content:none }
+#carouselRows td:nth-child(4) { white-space:pre-line }
+@media(max-width:820px) {
+  #carouselPanel>section { gap:8px }
+  #carouselPanel h1 { width:100% }
+  #carouselPanel button { padding:8px }
+  #carouselRows tr { display:flex; flex-wrap:wrap; gap:10px; align-items:center }
+  #carouselRows td:first-child::before { content:"排序 " }
+  #carouselRows td:nth-child(2),#carouselRows td:nth-child(4) { width:100% }
+  #carouselRows td:nth-child(2) { order:-1 }
+}

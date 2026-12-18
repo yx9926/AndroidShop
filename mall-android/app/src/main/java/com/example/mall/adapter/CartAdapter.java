@@ -6,6 +6,7 @@ import com.example.mall.R;
 import com.example.mall.databinding.ItemCartBinding;
 import com.example.mall.model.CartLine;
 import com.example.mall.ui.shared.ProductActions;
+import com.example.mall.ui.shared.PriceFormatter;
 import java.util.List;
 
 public class CartAdapter extends RecyclerView.Adapter<CartAdapter.Holder> {
@@ -44,7 +45,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.Holder> {
         var row = holder.row;
         CartLine l = lines.get(position);
         row.name.setText(l.name);
-        row.price.setText(holder.itemView.getContext().getString(R.string.price, l.price));
+        PriceFormatter.setPrice(row.price, l.price);
         row.stock.setTextColor(holder.itemView.getContext().getColor(l.available() ? R.color.secondary : R.color.error));
         row.stock.setText(!l.published ? "已下架" : l.available() ? "库存 " + l.stock : "库存不足 · 剩余 " + l.stock);
         row.quantity.setText(String.valueOf(l.quantity));

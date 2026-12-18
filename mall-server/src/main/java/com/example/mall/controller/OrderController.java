@@ -30,6 +30,11 @@ public class OrderController {
         return Result.ok(service.list(userId));
     }
 
+    @PostMapping("/{id}/{action:pay|ship|receive|complete|cancel}")
+    public Result<Order> advance(@RequestAttribute long userId, @PathVariable long id, @PathVariable String action) {
+        return Result.ok(service.advance(userId, id, action));
+    }
+
     @GetMapping("/{id}")
     public Result<OrderDetail> detail(@RequestAttribute long userId, @PathVariable long id) {
         return Result.ok(service.detail(userId, id));

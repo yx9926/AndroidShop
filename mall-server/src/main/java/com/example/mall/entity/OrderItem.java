@@ -27,4 +27,7 @@ public class OrderItem {
 
     @Column(nullable = false)
     public int quantity;
+
+    @Transient
+    public boolean reviewed;
 }

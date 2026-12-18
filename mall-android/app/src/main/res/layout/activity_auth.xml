@@ -1,4 +1,4 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.example.mall.ui.shared.FadeScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:fillViewport="true" android:background="@color/page">
@@ -12,28 +12,25 @@
                     android:padding="12dp" android:background="@drawable/brand_tile" app:tint="@color/brand"/>
                 <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
                     android:textColor="@color/ink" android:textSize="24sp" android:textStyle="bold"/>
-                <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="@dimen/input_height"
                     android:id="@+id/usernameBox" android:layout_marginTop="16dp"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:hint="@string/username" >
+                    style="@style/MallInputLayout" android:hint="@string/username" app:startIconDrawable="@drawable/ic_person" app:endIconMode="clear_text">
                     <com.google.android.material.textfield.TextInputEditText android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:id="@+id/username" android:inputType="text"
                         android:autofillHints="username"
                         android:singleLine="true" android:imeOptions="actionNext"/>
                 </com.google.android.material.textfield.TextInputLayout>
-                <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="@dimen/input_height"
                     android:id="@+id/passwordBox" android:layout_marginTop="16dp"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:hint="@string/password" app:endIconMode="password_toggle">
+                    style="@style/MallInputLayout" android:hint="@string/password" app:startIconDrawable="@drawable/ic_lock" app:endIconMode="password_toggle">
                     <com.google.android.material.textfield.TextInputEditText android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:id="@+id/password" android:inputType="textPassword"
                         android:autofillHints="password"
                         android:singleLine="true" android:imeOptions="actionNext"/>
                 </com.google.android.material.textfield.TextInputLayout>
-                <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="@dimen/input_height"
                     android:id="@+id/confirmBox" android:layout_marginTop="16dp"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:hint="@string/confirm" app:endIconMode="password_toggle">
+                    style="@style/MallInputLayout" android:hint="@string/confirm" app:startIconDrawable="@drawable/ic_lock" app:endIconMode="password_toggle">
                     <com.google.android.material.textfield.TextInputEditText android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:id="@+id/confirm" android:inputType="textPassword"
                         android:autofillHints="newPassword"
@@ -42,12 +39,10 @@
                 <TextView android:id="@+id/error" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/error"
                     android:accessibilityLiveRegion="polite" android:visibility="gone" android:layout_marginTop="10dp"/>
                 <com.google.android.material.button.MaterialButton android:id="@+id/submit" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp" android:minHeight="48dp" app:cornerRadius="10dp"/>
+                    android:layout_marginTop="20dp" android:minHeight="46dp" app:cornerRadius="23dp" app:backgroundTint="@color/brand" android:textColor="@color/on_brand" android:textStyle="bold"/>
                 <com.google.android.material.button.MaterialButton android:id="@+id/switchMode" android:layout_width="match_parent" android:layout_height="wrap_content"
                     style="@style/Widget.Material3.Button.TextButton"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="@string/demo"
-            android:layout_marginTop="20dp" android:textColor="@color/secondary" android:textSize="13sp"/>
     </LinearLayout>
-</ScrollView>
+</com.example.mall.ui.shared.FadeScrollView>

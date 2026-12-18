@@ -22,6 +22,9 @@ public class Product {
     @Column(nullable = false)
     public String cover;
 
+    @Column(length=1024)
+    public String gallery;
+
     @Column(nullable = false, precision = 12, scale = 2)
     public BigDecimal price;
 

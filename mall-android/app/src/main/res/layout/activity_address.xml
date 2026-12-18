@@ -1,14 +1,28 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/page">
     <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="wrap_content"
         app:title="@string/shipping" app:navigationIcon="@drawable/ic_back" app:navigationIconTint="@color/ink"
         app:navigationContentDescription="@string/back" app:titleTextAppearance="@style/MallTitle"/>
-    <ScrollView android:layout_width="match_parent" android:layout_height="wrap_content">
+    <com.example.mall.ui.shared.FadeScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/space">
             <include android:id="@+id/shipping" layout="@layout/form_address"/>
-            <Button android:id="@+id/save" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space"
-                app:cornerRadius="10dp" android:text="@string/save_address"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="12dp" android:paddingTop="8dp" android:text="@string/address_hint" android:textColor="@color/hint" android:textSize="12sp"/>
+            <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/gap"
+                app:cardCornerRadius="@dimen/radius" app:cardElevation="0dp" app:strokeWidth="0dp" app:cardBackgroundColor="@color/card">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/space">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/address_label" android:textColor="@color/ink" android:textStyle="bold"/>
+                    <com.google.android.material.chip.ChipGroup android:id="@+id/labels" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" app:singleSelection="true" app:selectionRequired="true">
+                        <com.google.android.material.chip.Chip android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/homeLabel" android:text="@string/home_label" android:checkable="true" android:checked="true" app:chipBackgroundColor="@color/label_fill" app:chipStrokeColor="@color/label_text" app:chipStrokeWidth="0.5dp" android:textColor="@color/label_text"/>
+                        <com.google.android.material.chip.Chip android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/companyLabel" android:text="@string/company_label" android:checkable="true" app:chipBackgroundColor="@color/label_fill" app:chipStrokeColor="@color/label_text" app:chipStrokeWidth="0.5dp" android:textColor="@color/label_text"/>
+                        <com.google.android.material.chip.Chip android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/schoolLabel" android:text="@string/school_label" android:checkable="true" app:chipBackgroundColor="@color/label_fill" app:chipStrokeColor="@color/label_text" app:chipStrokeWidth="0.5dp" android:textColor="@color/label_text"/>
+                    </com.google.android.material.chip.ChipGroup>
+                    <View android:layout_width="match_parent" android:layout_height="@dimen/divider" android:layout_marginTop="8dp" android:background="@color/divider"/>
+                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/isDefault" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/default_address" android:checked="true" app:thumbTint="@color/label_text" app:trackTint="@color/label_fill"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
-    </ScrollView>
+    </com.example.mall.ui.shared.FadeScrollView>
+    <com.google.android.material.button.MaterialButton android:id="@+id/save" android:layout_width="match_parent" android:layout_height="46dp" android:layout_marginHorizontal="@dimen/space" android:layout_marginTop="8dp" android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_action_gradient" android:text="@string/save_address" android:textColor="@color/on_brand" android:textStyle="bold" app:backgroundTint="@null" app:cornerRadius="@dimen/pill_radius"/>
 </LinearLayout>

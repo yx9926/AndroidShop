@@ -23,7 +23,7 @@ POST {{base}}/admin/products/{{product}}
 Authorization: {{admin}}
 Content-Type: application/x-www-form-urlencoded
 
-name=茉莉花茶&category=茶饮&price=25.50&originalPrice=30&stock=15&description=清香型&published=true
+name=茉莉花茶&category=茶饮&price=25.50&originalPrice=30&stock=15&expectedStock=20&description=清香型&published=true
 
 ### 组合筛选
 GET {{base}}/products?category=茶饮&keyword=花茶
@@ -79,7 +79,7 @@ POST {{base}}/orders/create
 Authorization: {{auth}}
 Content-Type: application/json
 
-{"requestId":"cart-{{cartId}}","expectedTotal":51.00,"cartItemIds":[{{cartId}}],"receiver":"张三","phone":"13800000000","address":"校园服务站"}
+{"requestId":"cart-{{cartId}}","expectedTotal":51.00,"expectedPrices":{"{{cartId}}":25.50},"cartItemIds":[{{cartId}}],"receiver":"张三","phone":"13800000000","address":"校园服务站"}
 
 ### 历史订单，按创建时间倒序
 GET {{base}}/orders
@@ -104,6 +104,55 @@ Authorization: {{auth}}
 ### 退出，再访问购物车应返回 401
 POST {{base}}/auth/logout
 Authorization: {{auth}}
+
+### 以下操作仅用于隔离库。先执行上面的 publish，并确保商品已上架
+GET {{base}}/home/carousel
+
+### 管理列表及当前生效预览
+GET {{base}}/admin/home/carousel
+Authorization: {{admin}}
+
+### 新增轮播。可选时间使用 ISO 8601，表单中的加号编码为 %2B
+# @name addSlide
+POST {{base}}/admin/home/carousel/items
+Authorization: {{admin}}
+Content-Type: application/x-www-form-urlencoded
+
+productId={{product}}&sortOrder=10&enabled=true&startsAt=2025-01-01T08:00:00%2B08:00
+
+### 查询版本。按 addSlide 返回的 id 核对 data.items 中对应条目的 revision
+GET {{base}}/admin/home/carousel
+Authorization: {{admin}}
+
+### 编辑新建条目，初始 revision 为 0。其他条目须使用刚读到的值，省略时间会清除排期
+POST {{base}}/admin/home/carousel/items/{{addSlide.response.body.$.data}}
+Authorization: {{admin}}
+Content-Type: application/x-www-form-urlencoded
+
+productId={{product}}&sortOrder=0&enabled=true&revision=0
+
+### 复用旧版本测试冲突，预期 409，排序应保持 0
+POST {{base}}/admin/home/carousel/items/{{addSlide.response.body.$.data}}
+Authorization: {{admin}}
+Content-Type: application/x-www-form-urlencoded
+
+productId={{product}}&sortOrder=10&enabled=false&revision=0
+
+### 再次核对该 id 的 revision。按示例顺序编辑一次后应为 1，若有并发修改先核对变更再操作
+GET {{base}}/admin/home/carousel
+Authorization: {{admin}}
+
+### 关闭整个轮播位，保留配置
+PATCH {{base}}/admin/home/carousel?enabled=false
+Authorization: {{admin}}
+
+### 恢复显示
+PATCH {{base}}/admin/home/carousel?enabled=true
+Authorization: {{admin}}
+
+### 仅移除关联
+DELETE {{base}}/admin/home/carousel/items/{{addSlide.response.body.$.data}}?revision=1
+Authorization: {{admin}}
 
 ### 下架测试商品
 PATCH {{base}}/admin/products/{{product}}/publication?published=false

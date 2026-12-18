@@ -18,6 +18,6 @@ public final class Receipt {
         ProductActions.cover(row.icon, cover);
         row.name.setText(name);
         row.info.setText(context.getString(R.string.order_line, price, quantity));
-        row.subtotal.setText(context.getString(R.string.price, price.multiply(BigDecimal.valueOf(quantity))));
+        PriceFormatter.setPrice(row.subtotal, price.multiply(BigDecimal.valueOf(quantity)));
     }
 }

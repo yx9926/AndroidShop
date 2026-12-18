@@ -3,19 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>商品管理 · 网上商城</title>
-<link rel="stylesheet" href="/admin.css">
-<script src="/admin.js" defer></script>
+<title>订单与商品管理 · 网上商城</title>
+<link rel="stylesheet" href="./admin.css">
+<script src="./admin.js" defer></script>
 </head>
 <body>
 <header><nav><strong><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1d6fe9"/><path d="M8 12H24L25 25H7ZM12 15V11A4 4 0 0 1 20 11V15" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg> 网上商城</strong> 管理后台 <button hidden id="logout">退出管理</button></nav></header>
 <form id="login" class="panel">
-  <h1>登录商品管理</h1>
+  <h1>登录商城管理</h1>
   <p>使用服务端设置的管理密钥进入。</p>
   <label>管理密钥<input type="password" id="key" autocomplete="current-password" required></label>
   <button class="primary">进入管理台</button>
 </form>
 <main hidden id="workspace">
+  <section class="switcher">
+    <button id="showProducts" class="primary">商品管理</button>
+    <button id="showOrders">订单管理</button>
+    <button id="showCarousel">首页轮播</button>
+    <button id="couponOpen">发布优惠券</button>
+  </section>
+  <div id="carouselPanel" hidden>
+    <section>
+      <h1>首页轮播</h1>
+      <button id="carouselReload">刷新</button>
+      <button id="carouselToggle" disabled></button>
+      <button class="primary" id="carouselAdd" disabled>新增轮播</button>
+    </section>
+    <div class="panel">
+      <h2>当前生效预览</h2>
+      <div id="carouselPreview" aria-live="polite"></div>
+      <p>按排序值从小到大展示，值相同按创建先后。商品去重后最多四张。全部停用会恢复自动推荐，隐藏整栏请关闭轮播位。</p>
+    </div>
+    <div class="panel scroll">
+      <table>
+        <thead><tr><th>排序</th><th>商品</th><th>状态</th><th>排期（北京时间）</th><th>操作</th></tr></thead>
+        <tbody id="carouselRows"></tbody>
+      </table>
+      <p id="carouselEmpty">尚未配置轮播商品</p>
+    </div>
+  </div>
+  <div id="productPanel">
   <section><h1>商品管理</h1><button id="refresh">刷新数据</button><button class="primary" id="add">＋ 新增商品</button></section>
   <div class="summary" role="group" aria-label="按商品状态筛选">
     <button data-filter="" aria-pressed="true">全部商品<strong id="allCount"></strong></button>
@@ -36,8 +63,46 @@
     </table></div>
     <p id="empty"></p>
   </div>
+  </div>
+  <div id="orderPanel" hidden>
+    <section><h1>订单管理</h1><button id="reloadOrders">刷新订单</button></section>
+    <div class="panel">
+      <section class="filters">
+        <input type="search" id="orderSearch" placeholder="搜索订单号、收货人" aria-label="搜索订单">
+        <select id="orderState" aria-label="订单状态">
+          <option value="">全部状态</option><option>待付款</option><option>待发货</option>
+          <option>待收货</option><option>待完成</option><option>已完成</option><option>已取消</option><option>退款审核中</option><option>已退款</option>
+        </select>
+        <span id="orderCount" role="status"></span>
+      </section>
+      <div class="scroll"><table>
+        <thead><tr><th>订单号 / 下单时间</th><th>收货人</th><th>金额</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody id="orderRows"></tbody>
+      </table></div>
+    </div>
+    <p>模拟流程中，买家在 App 付款、收货并完成订单。此处可为已付款订单模拟发货。</p>
+  </div>
 </main>
 <p id="notice" role="status"></p>
+<dialog id="couponDialog">
+  <form id="couponForm">
+    <h2>发布满减券</h2>
+    <p>发布后所有用户可在领券中心各领取一次。</p>
+    <label>使用门槛（元）<input type="number" name="threshold" min="0.02" step="0.01" value="50" required></label>
+    <label>优惠金额（元）<input type="number" name="amount" min="0.01" step="0.01" value="5" required></label>
+    <label>有效天数<input type="number" name="days" min="1" max="365" value="30" required></label>
+    <p id="couponError" role="alert"></p>
+    <footer><button type="button" id="couponClose">取消</button><button class="primary">确认发布</button></footer>
+  </form>
+</dialog>
+<dialog id="galleryDialog">
+  <h2 id="galleryName"></h2>
+  <p>主图在商品编辑中设置。附图按上传顺序轮播，最多 5 张。</p>
+  <div id="galleryList"></div>
+  <label>添加附图（单张不超过 3 MB）<input type="file" id="galleryFile" accept="image/jpeg,image/png" multiple></label>
+  <p id="galleryStatus" role="status"></p>
+  <footer><button id="clearGallery">清空附图</button><button id="galleryClose" class="primary">完成</button></footer>
+</dialog>
 <dialog id="editor">
   <form id="product">
     <h2 id="title"></h2>
@@ -47,7 +112,7 @@
     <div class="grid">
       <label>售价（元）<input name="price" type="number" min="0.01" step="0.01" required></label>
       <label>原价（元）<input name="originalPrice" type="number" min="0.01" step="0.01" placeholder="默认同售价"></label>
-      <label>库存<input name="stock" type="number" min="0" max="2147483647" required></label>
+      <label>库存<input name="stock" type="number" min="0" max="100000000" required aria-describedby="stockHint"><small id="stockHint"></small></label>
       <label>状态<select name="published"><option value="true">立即上架</option><option value="false">暂不上架</option></select></label>
     </div>
     <label>商品简介<textarea rows="3" maxlength="255" name="description"></textarea></label>
@@ -55,6 +120,21 @@
     <img id="preview" hidden alt="商品封面预览">
     <p role="alert" id="error"></p>
     <footer><button type="button" id="cancel">取消</button><button class="primary" id="save">保存商品</button></footer>
+  </form>
+</dialog>
+<dialog id="carouselDialog" aria-labelledby="carouselTitle">
+  <form id="carouselForm">
+    <h2 id="carouselTitle"></h2>
+    <label>搜索已上架商品<input id="carouselSearch" type="search" placeholder="商品名或分类"></label>
+    <label>选择商品<select name="productId" required></select></label>
+    <div id="carouselProduct" aria-live="polite"></div>
+    <label>排序（较小值优先）<input name="sortOrder" required type="number" min="0" max="2147483647" value="0"></label>
+    <label>条目状态<select name="enabled"><option value="true">启用</option><option value="false">停用</option></select></label>
+    <p>北京时间，留空不限。开始时生效，结束时停止。</p>
+    <label>开始时间<input name="startsAt" type="datetime-local" step="any"></label>
+    <label>结束时间<input name="endsAt" type="datetime-local" step="any"></label>
+    <p id="carouselError" role="alert"></p>
+    <footer><button type="button" id="carouselCancel">取消</button><button class="primary">保存</button></footer>
   </form>
 </dialog>
 </body>

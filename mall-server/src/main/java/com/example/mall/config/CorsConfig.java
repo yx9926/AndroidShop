@@ -18,7 +18,7 @@ public class CorsConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(admin).addPathPatterns("/api/admin/**");
-        registry.addInterceptor(auth).addPathPatterns("/api/cart/**", "/api/orders/**", "/api/auth/logout");
+        registry.addInterceptor(auth).addPathPatterns("/api/member/**", "/api/cart/**", "/api/orders/**", "/api/auth/logout");
     }
 
     @Override

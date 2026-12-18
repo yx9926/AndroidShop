@@ -3,13 +3,14 @@
     android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="6dp" app:cardCornerRadius="@dimen/radius"
     app:cardBackgroundColor="@color/card" app:strokeWidth="0dp" app:cardElevation="0dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="@dimen/gap">
-        <CheckBox android:id="@+id/checked" android:layout_width="48dp" android:layout_height="48dp"/>
-        <ImageView android:id="@+id/icon" android:layout_width="@dimen/cart_image" android:layout_height="84dp"
+        <androidx.appcompat.widget.AppCompatCheckBox app:buttonCompat="@drawable/cart_check" app:buttonTint="@null" android:id="@+id/checked" android:layout_width="48dp" android:layout_height="48dp"/>
+        <ImageView android:id="@+id/icon" android:layout_width="@dimen/cart_image" android:layout_height="@dimen/cart_image" android:scaleType="centerCrop"
             android:importantForAccessibility="no" android:background="@drawable/bg_cover" android:clipToOutline="true"/>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
             android:orientation="vertical" android:paddingHorizontal="10dp">
             <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" android:ellipsize="end"
                 android:textSize="15sp" android:textStyle="bold" android:textColor="@color/ink"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="标准款" android:background="@drawable/bg_chip_unselected" android:paddingHorizontal="8dp" android:textSize="12sp" android:textColor="@color/secondary"/>
             <TextView android:id="@+id/stock" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/secondary" android:textSize="12sp"/>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
                 <TextView android:id="@+id/price" android:layout_width="0dp" android:layout_weight="1"

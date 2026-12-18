@@ -1,6 +1,10 @@
 package com.example.mall.network;
 
+import com.example.mall.model.CarouselConfig;
 import com.example.mall.model.CartChange;
+import com.example.mall.model.Coupon;
+import com.example.mall.model.Notice;
+import com.example.mall.model.Review;
 import com.example.mall.model.CartLine;
 import com.example.mall.model.CheckoutRequest;
 import com.example.mall.model.Credentials;
@@ -13,6 +17,31 @@ import retrofit2.Call;
 import retrofit2.http.*;
 
 public interface MallApiService {
+    @GET("api/member/coupons")
+    Call<Result<List<Coupon>>> coupons();
+
+    @POST("api/member/coupons/{id}")
+    Call<Result<List<Coupon>>> claim(@Path("id") long id);
+
+    @GET("api/member/messages")
+    Call<Result<List<Notice>>> messages();
+
+    @POST("api/member/messages/read")
+    Call<Result<Void>> readMessages();
+
+    @FormUrlEncoded @POST("api/orders/{id}/refund")
+    Call<Result<Order>> refund(@Path("id") long id, @Field("reason") String reason);
+
+    @FormUrlEncoded @POST("api/orders/{id}/reviews")
+    Call<Result<Review>> review(@Path("id") long id, @Field("productId") long productId,
+            @Field("rating") int rating, @Field("content") String content);
+
+    @GET("api/products/{id}/reviews")
+    Call<Result<List<Review>>> reviews(@Path("id") long id);
+
+    @GET("api/home/carousel")
+    Call<Result<CarouselConfig>> carousel();
+
     @GET("api/products")
     Call<Result<List<Product>>> products(@Query("category") String category, @Query("keyword") String keyword);
 
@@ -45,6 +74,9 @@ public interface MallApiService {
 
     @GET("api/orders")
     Call<Result<List<Order>>> orders();
+
+    @POST("api/orders/{id}/{action}")
+    Call<Result<Order>> advance(@Path("id") long id, @Path("action") String action);
 
     @GET("api/orders/{id}")
     Call<Result<Order>> order(@Path("id") long id);
