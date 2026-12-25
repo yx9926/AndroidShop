@@ -529,8 +529,45 @@ public class SessionNavigationTest {
         preview("payment");
         onView(withText("取消")).perform(click());
         assertEquals("待付款", api.orders().execute().body().data.get(0).status);
-        String[] actions = {"模拟付款", "模拟发货", "确认收货", "完成订单"};
-        String[] states = {"待发货", "待收货", "待完成", "已完成"};
+        waitFor(allOf(withId(R.id.advance), withText("模拟付款")));
+        onView(withId(R.id.advance)).perform(click());
+        onView(withText("确认")).perform(click());
+        waitFor(allOf(withId(R.id.orderState), withText("待发货")));
+        onView(withId(R.id.advance)).check(matches(org.hamcrest.Matchers.not(isDisplayed())));
+        onView(withId(R.id.guidance)).check(matches(withText(org.hamcrest.Matchers.containsString("请等待商家发货"))));
+        onView(withText("申请整单退款")).check(matches(isDisplayed()));
+        var order = api.orders().execute().body().data.get(0);
+        assertEquals("待发货", order.status);
+        assertNull(order.shippedAt);
+        preview("awaiting-dispatch");
+        boolean waitForMerchant = "true".equals(androidx.test.platform.app.InstrumentationRegistry
+                .getArguments().getString("waitForMerchant"));
+        if (waitForMerchant) exerciseAfterDispatch(order.id);
+        boolean refund = order.discount != null && order.discount.signum() > 0;
+        if (refund) {
+            onView(withText("申请整单退款")).perform(click());
+            onView(withHint("请填写退款原因")).perform(replaceText("Refund test"));
+            onView(withText("确认提交")).perform(click());
+            waitFor(withText("退款审核中"));
+            onView(withId(R.id.advance)).check(matches(org.hamcrest.Matchers.not(isDisplayed())));
+            preview("refund");
+        }
+        androidx.test.espresso.Espresso.pressBack();
+        waitFor(withText(refund ? "退款审核中" : waitForMerchant ? "已完成" : "待发货"));
+    }
+
+    // 发货由隔离环境的商家端执行，测试 App 只读取自己的订单。
+    private void exerciseAfterDispatch(long orderId) throws Exception {
+        var api = RetrofitClient.API;
+        long deadline = SystemClock.elapsedRealtime() + 90000;
+        while ("待发货".equals(api.order(orderId).execute().body().data.status)) {
+            if (SystemClock.elapsedRealtime() >= deadline) fail("等待测试商家发货超时");
+            SystemClock.sleep(500);
+        }
+        onView(withText("刷新")).perform(click());
+        waitFor(allOf(withId(R.id.orderState), withText("待收货")));
+        String[] actions = {"确认收货", "完成订单"};
+        String[] states = {"待完成", "已完成"};
         for (int step = 0; step < actions.length; step++) {
             waitFor(allOf(withId(R.id.advance), withText(actions[step])));
             onView(withId(R.id.advance)).perform(click());
@@ -544,8 +581,7 @@ public class SessionNavigationTest {
         preview("logistics");
         onView(withText("知道了")).perform(click());
         preview("completed");
-        var order = api.orders().execute().body().data.get(0);
-        var line = api.order(order.id).execute().body().data.items.get(0);
+        var line = api.order(orderId).execute().body().data.items.get(0);
         onView(withText("评价 · " + line.name)).perform(click());
         onView(androidx.test.espresso.matcher.ViewMatchers.withHint("分享真实使用感受")).perform(replaceText("Very good"));
         try {
@@ -561,15 +597,6 @@ public class SessionNavigationTest {
         }
         onView(withText("重新提交")).perform(click());
         waitFor(withText("已评价 · " + line.name));
-        assertTrue(api.order(order.id).execute().body().data.items.get(0).reviewed);
-        if (order.discount != null && order.discount.signum() > 0) {
-            onView(withText("申请整单退款")).perform(click());
-            onView(androidx.test.espresso.matcher.ViewMatchers.withHint("请填写退款原因")).perform(replaceText("Refund test"));
-            onView(withText("确认提交")).perform(click());
-            waitFor(withText("退款审核中"));
-            preview("refund");
-        }
-        androidx.test.espresso.Espresso.pressBack();
-        waitFor(withText(order.discount != null && order.discount.signum() > 0 ? "退款审核中" : "已完成"));
+        assertTrue(api.order(orderId).execute().body().data.items.get(0).reviewed);
     }
 }

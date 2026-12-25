@@ -16,6 +16,7 @@ import com.example.mall.network.RetrofitClient;
 import com.example.mall.ui.base.ShoppingScreen;
 import com.example.mall.ui.shared.Receipt;
 import com.example.mall.ui.shared.PriceFormatter;
+import java.util.function.LongFunction;
 import retrofit2.Call;
 
 public class OrderDetailActivity extends ShoppingScreen {
@@ -56,14 +57,15 @@ public class OrderDetailActivity extends ShoppingScreen {
         ui.history.setText(history.toString().trim());
         ui.history.setVisibility(history.length() == 0 ? View.GONE : View.VISIBLE);
         ui.advance.setVisibility(View.GONE);
+        ui.advance.setOnClickListener(null);
         switch (order.status == null ? "" : order.status) {
-            case "已取消" -> ui.guidance.setText(order.closeReason + " · 已释放库存");
+            case "已取消" -> ui.guidance.setText(order.closeReason == null ? "订单已取消" : order.closeReason);
             case "退款审核中" -> ui.guidance.setText("整单退款申请已提交，请等待商家审核。");
             case "已退款" -> ui.guidance.setText("模拟退款 ¥" + order.total + " 已完成");
-            case "待付款" -> offer(order, "pay", "模拟付款", "确认支付 ¥" + order.total.toPlainString() + "？模拟付款不会扣款，下单 30 分钟后未付款将自动取消。");
-            case "待发货" -> offer(order, "ship", "模拟发货", "可等待后台发货，也可自行模拟。确认后不会产生真实物流单。");
-            case "待收货" -> offer(order, "receive", "确认收货", "确认已收到商品？收货后可完成订单。");
-            case "待完成" -> offer(order, "complete", "完成订单", "确认完成此订单？完成后可评价商品。");
+            case "待付款" -> offer(order, RetrofitClient.API::pay, "模拟付款", "确认支付 ¥" + order.total.toPlainString() + "？模拟付款不会扣款，下单 30 分钟后未付款将自动取消。");
+            case "待发货" -> ui.guidance.setText("付款成功，请等待商家发货。发货后可在消息中心查看通知。");
+            case "待收货" -> offer(order, RetrofitClient.API::receive, "确认收货", "确认已收到商品？收货后可完成订单。");
+            case "待完成" -> offer(order, RetrofitClient.API::complete, "完成订单", "确认完成此订单？完成后可评价商品。");
             case "已完成" -> ui.guidance.setText("订单已完成，感谢您的购买。");
             default -> ui.guidance.setText("当前服务未提供可用的订单状态。");
         }
@@ -80,8 +82,8 @@ public class OrderDetailActivity extends ShoppingScreen {
         ui.options.removeAllViews();
         if ("待付款".equals(order.status)) {
             option("取消订单", () -> new MaterialAlertDialogBuilder(this).setTitle("确认取消订单？")
-                    .setMessage("库存和未过期的优惠券将退回。").setNegativeButton("保留订单", null)
-                    .setPositiveButton("取消订单", (d, w) -> submit(order.id, "cancel")).show());
+                    .setMessage("取消后，未过期的优惠券将退回。").setNegativeButton("保留订单", null)
+                    .setPositiveButton("取消订单", (d, w) -> submitOrder(RetrofitClient.API.cancel(order.id))).show());
         }
         if (order.shippedAt != null) option("查看模拟物流", () -> {
             var sent = java.time.LocalDateTime.parse(order.shippedAt);
@@ -184,24 +186,20 @@ public class OrderDetailActivity extends ShoppingScreen {
         });
     }
 
-    private void offer(Order order, String action, String title, String message) {
+    private void offer(Order order, LongFunction<Call<Result<Order>>> action, String title, String message) {
         ui.guidance.setText(message);
         ui.advance.setVisibility(View.VISIBLE);
         ui.advance.setEnabled(true);
         ui.advance.setText(title);
-        ui.advance.setOnClickListener(v -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+        ui.advance.setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
                 .setTitle(title + "？")
                 .setMessage(message + "\n\n订单号 " + order.orderNo)
                 .setNegativeButton("取消", null)
-                .setPositiveButton("确认", (dialog, which) -> submit(order.id, action))
+                .setPositiveButton("确认", (dialog, which) -> submitOrder(action.apply(order.id)))
                 .show());
     }
 
-    private void submit(long id, String action) {
-        submitOrder(RetrofitClient.API.advance(id, action));
-    }
-
-    private void submitOrder(Call<com.example.mall.model.Result<Order>> call) {
+    private void submitOrder(Call<Result<Order>> call) {
         if (submitting) return;
         submitting = true;
         ui.advance.setEnabled(false);

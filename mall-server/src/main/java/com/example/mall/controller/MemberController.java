@@ -2,7 +2,6 @@ package com.example.mall.controller;
 
 import com.example.mall.common.Result;
 import com.example.mall.service.MemberService;
-import com.example.mall.service.OrderService;
 import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 
@@ -10,10 +9,8 @@ import java.math.BigDecimal;
 @RequestMapping("/api")
 public class MemberController {
     private final MemberService members;
-    private final OrderService orders;
-    public MemberController(MemberService members, OrderService orders) {
+    public MemberController(MemberService members) {
         this.members = members;
-        this.orders = orders;
     }
 
     @GetMapping("/member/coupons")
@@ -37,16 +34,6 @@ public class MemberController {
     public Result<?> read(@RequestAttribute long userId) {
         members.markRead(userId);
         return Result.ok(null);
-    }
-
-    @PostMapping("/orders/{id}/refund")
-    public Result<?> refund(@RequestAttribute long userId, @PathVariable long id, @RequestParam String reason) {
-        return Result.ok(orders.refund(userId, id, reason));
-    }
-
-    @PostMapping("/admin/orders/{id}/refund")
-    public Result<?> audit(@PathVariable long id, @RequestParam boolean approve) {
-        return Result.ok(orders.audit(id, approve));
     }
 
     @PostMapping("/orders/{id}/reviews")

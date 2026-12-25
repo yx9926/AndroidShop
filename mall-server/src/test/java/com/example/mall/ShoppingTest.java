@@ -210,11 +210,15 @@ class ShoppingTest {
         call(post(path + "/pay"), owner, null, 200);
         call(post(path + "/refund?reason=test"), other, null, 404);
         call(post(path + "/refund?reason=test"), owner, null, 200);
-        call(post(path + "/ship"), owner, null, 409);
-        String audit = "/api/admin/orders/" + result.path("id").asLong() + "/refund?approve=";
+        String adminPath = "/api/admin/orders/" + result.path("id").asLong();
+        call(post(adminPath + "/ship"), admin, null, 409);
+        String audit = adminPath + "/refund?approve=";
         call(post(audit + "true"), owner, null, 401);
+        call(post(audit + "false"), owner, null, 401);
         call(post(audit + "false"), admin, null, 200);
-        for (String step : List.of("ship","receive","complete")) call(post(path + "/" + step), owner, null, 200);
+        call(post(adminPath + "/ship"), admin, null, 200);
+        call(post(path + "/receive"), owner, null, 200);
+        call(post(path + "/complete"), owner, null, 200);
         call(post(review), other, null, 404);
         call(post(review), owner, null, 200);
         call(post(review), owner, null, 400);
@@ -230,36 +234,53 @@ class ShoppingTest {
     }
 
     @Test
-    void simulatedLifecycle() throws Exception {
+    void buyerCannotManageStore() throws Exception {
+        String buyer = user("普通买家");
+        var item = product(3);
+        call(get("/api/admin/orders"), buyer, null, 401);
+        call(post("/api/admin/coupons?threshold=10&amount=2&days=7"), buyer, null, 401);
+        call(patch("/api/admin/products/" + item.id + "/publication?published=false"), buyer, null, 401);
+        call(patch("/api/admin/home/carousel?enabled=false"), buyer, null, 401);
+    }
+
+    @Test
+    void onlyAdminCanShipPaidOrders() throws Exception {
         String owner = user("流程买家"), other = user("其他买家"), admin = "Bearer test-ship";
         Product item = product(3);
-        for (boolean fromAdmin : new boolean[]{true, false}) {
-            var input = order("flow-" + fromAdmin, item.id);
-            var created = call(post(ORDERS + "/create"), owner, input, 200);
-            assertEquals("待付款", created.path("status").asText());
-            String path = ORDERS + "/" + created.path("id").asLong();
-            String adminPath = "/api/admin/orders/" + created.path("id").asLong();
-            call(post(path + "/pay"), other, null, 404);
-            call(post(path + "/receive"), owner, null, 409);
-            call(post(adminPath + "/ship"), admin, null, 409);
-            assertEquals("待发货", call(post(path + "/pay"), owner, null, 200).path("status").asText());
-            call(post(path + "/pay"), owner, null, 409);
-            call(get("/api/admin/orders"), admin, null, 200);
-            call(post(adminPath + "/ship"), owner, null, 401);
-            var shipped = call(post((fromAdmin ? adminPath : path) + "/ship"),
-                    fromAdmin ? admin : owner, null, 200);
-            assertEquals("待收货", shipped.path("status").asText());
-            call(post(path + "/complete"), owner, null, 409);
-            assertEquals("待完成", call(post(path + "/receive"), owner, null, 200).path("status").asText());
-            call(post(path + "/complete"), owner, null, 200);
-            call(post(path + "/complete"), owner, null, 409);
-            var result = call(get(path), owner, null, 200);
-            assertEquals("已完成", result.path("status").asText());
-            for (String field : List.of("paidAt", "shippedAt", "receivedAt", "completedAt"))
-                assertTrue(result.hasNonNull(field));
-            assertEquals("已完成", call(post(ORDERS + "/create"), owner, input, 200).path("status").asText());
-        }
-        assertEquals(1, products.findById(item.id).orElseThrow().stock);
+        var input = order("flow", item.id);
+        var created = call(post(ORDERS + "/create"), owner, input, 200);
+        assertEquals("待付款", created.path("status").asText());
+        String path = ORDERS + "/" + created.path("id").asLong();
+        String adminPath = "/api/admin/orders/" + created.path("id").asLong();
+        call(post(path + "/pay"), other, null, 404);
+        call(post(path + "/receive"), owner, null, 409);
+        call(post(adminPath + "/ship"), admin, null, 409);
+        assertEquals("待发货", call(post(path + "/pay"), owner, null, 200).path("status").asText());
+        call(post(path + "/pay"), owner, null, 409);
+        call(post(path + "/ship"), owner, null, 404);
+        call(post(adminPath + "/ship"), owner, null, 401);
+        call(post(adminPath + "/ship"), null, null, 401);
+        call(post(path + "/receive"), owner, null, 409);
+        call(post(path + "/complete"), owner, null, 409);
+        var waiting = call(get(path), owner, null, 200);
+        assertEquals("待发货", waiting.path("status").asText());
+        assertFalse(waiting.hasNonNull("shippedAt"));
+
+        call(get("/api/admin/orders"), admin, null, 200);
+        var shipped = call(post(adminPath + "/ship"), admin, null, 200);
+        assertEquals("待收货", shipped.path("status").asText());
+        call(post(adminPath + "/ship"), admin, null, 409);
+        call(post(path + "/receive"), other, null, 404);
+        call(post(path + "/complete"), owner, null, 409);
+        assertEquals("待完成", call(post(path + "/receive"), owner, null, 200).path("status").asText());
+        call(post(path + "/complete"), owner, null, 200);
+        call(post(path + "/complete"), owner, null, 409);
+        var result = call(get(path), owner, null, 200);
+        assertEquals("已完成", result.path("status").asText());
+        for (String field : List.of("paidAt", "shippedAt", "receivedAt", "completedAt"))
+            assertTrue(result.hasNonNull(field));
+        assertEquals("已完成", call(post(ORDERS + "/create"), owner, input, 200).path("status").asText());
+        assertEquals(2, products.findById(item.id).orElseThrow().stock);
     }
 
     @Test

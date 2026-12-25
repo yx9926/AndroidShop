@@ -62,7 +62,7 @@ $env:OSS_ACCESS_KEY_SECRET = [System.Net.NetworkCredential]::new('', (Read-Host 
 - 在 mall-server 运行 `mvn test`，CatalogTest 和 ShoppingTest 使用独立 H2 内存库，不写入日常演示数据。可在测试库上按顺序运行 [API_TEST.http](docs/API_TEST.http) 中的请求，脚本通过命名响应传递令牌与 ID。VS Code REST Client 需要从带有相同 MALL_ADMIN_KEY 的环境启动。
 - 注册后调用登录接口。登录返回 token、userId 和 username。购物车和订单接口使用 `Authorization: Bearer <token>`。令牌摘要保存在数据库中，默认有效 24 小时，可用 mall.token-seconds 调整。退出登录会撤销当前令牌，服务重启后连接同一持久库可继续使用未过期令牌。
 - 购物车项 id 与 productId 不同。结算时传已勾选的 cartItemIds，立即购买时传 productId 和 quantity。两种方式都要提供 receiver、phone、address 和 requestId。每次新提交生成独立 UUID，网络重试保留原请求号与完整内容。同用户同号同内容返回已有订单，换内容则返回 409。
-- 商品价格、库存、销量及总额由服务端维护。历史订单详情包含 items 快照。购物车列表保留下架标记，用户可移除失效项。下单成功会扣库存，不包含支付或物流。
+- 商品价格、库存、销量及总额由服务端维护。历史订单详情包含 items 快照。购物车列表保留下架标记，用户可移除失效项。下单成功会扣库存。Android 买家可模拟付款、申请退款、确认收货、完成订单和评价。发货与退款审核仅在 Web 订单管理中操作，详见[模拟订单流程与角色权限](docs/模拟订单流程.md)。
 
 ## 运行 Android
 

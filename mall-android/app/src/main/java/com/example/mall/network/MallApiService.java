@@ -75,8 +75,17 @@ public interface MallApiService {
     @GET("api/orders")
     Call<Result<List<Order>>> orders();
 
-    @POST("api/orders/{id}/{action}")
-    Call<Result<Order>> advance(@Path("id") long id, @Path("action") String action);
+    @POST("api/orders/{id}/pay")
+    Call<Result<Order>> pay(@Path("id") long id);
+
+    @POST("api/orders/{id}/cancel")
+    Call<Result<Order>> cancel(@Path("id") long id);
+
+    @POST("api/orders/{id}/receive")
+    Call<Result<Order>> receive(@Path("id") long id);
+
+    @POST("api/orders/{id}/complete")
+    Call<Result<Order>> complete(@Path("id") long id);
 
     @GET("api/orders/{id}")
     Call<Result<Order>> order(@Path("id") long id);

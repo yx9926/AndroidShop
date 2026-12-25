@@ -42,12 +42,16 @@ public class OrderService {
             if (expired(order)) return close(order, "超时未付款");
             if ("cancel".equals(action)) return close(order, "买家取消");
         }
-        return transition(order, action);
+        return buyerTransition(order, action);
     }
 
     @Transactional
     public Order ship(long id) {
-        return transition(locked(id), "ship");
+        Order order = locked(id);
+        if (order.status != Order.Status.待发货)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "只有待发货订单可以发货，请刷新后再试");
+        order.shippedAt = java.time.LocalDateTime.now();
+        return progress(order, Order.Status.待收货);
     }
 
     private boolean expired(Order order) {
@@ -109,32 +113,31 @@ public class OrderService {
         return orders.findLockedById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
-    private Order transition(Order order, String action) {
+    private Order buyerTransition(Order order, String action) {
         var now = java.time.LocalDateTime.now();
         switch (order.status) {
             case 待付款 -> {
                 require(action, "pay");
                 order.paidAt = now;
-                order.status = Order.Status.待发货;
-            }
-            case 待发货 -> {
-                require(action, "ship");
-                order.shippedAt = now;
-                order.status = Order.Status.待收货;
+                return progress(order, Order.Status.待发货);
             }
             case 待收货 -> {
                 require(action, "receive");
                 order.receivedAt = now;
-                order.status = Order.Status.待完成;
+                return progress(order, Order.Status.待完成);
             }
             case 待完成 -> {
                 require(action, "complete");
                 order.completedAt = now;
-                order.status = Order.Status.已完成;
+                return progress(order, Order.Status.已完成);
             }
             default -> throw new ResponseStatusException(HttpStatus.CONFLICT, "当前订单状态不支持该操作");
         }
-        members.notifyUser(order.userId, order.id, "订单进度 · " + order.status);
+    }
+
+    private Order progress(Order order, Order.Status status) {
+        order.status = status;
+        members.notifyUser(order.userId, order.id, "订单进度 · " + status);
         return order;
     }
 

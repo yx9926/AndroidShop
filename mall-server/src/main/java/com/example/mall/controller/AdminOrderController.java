@@ -18,4 +18,9 @@ public class AdminOrderController {
 
     @PostMapping("/{id}/ship")
     public Result<Order> ship(@PathVariable long id) { return Result.ok(service.ship(id)); }
+
+    @PostMapping("/{id}/refund")
+    public Result<Order> audit(@PathVariable long id, @RequestParam boolean approve) {
+        return Result.ok(service.audit(id, approve));
+    }
 }

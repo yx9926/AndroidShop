@@ -35,7 +35,6 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.Holder> {
         holder.row.orderState.setText(order.status == null ? "历史订单" : order.status);
         holder.row.openOrder.setText(switch (order.status == null ? "" : order.status) {
             case "待付款" -> "去付款 ›";
-            case "待发货" -> "查看发货 ›";
             case "待收货" -> "去收货 ›";
             case "待完成" -> "去完成 ›";
             case "已完成" -> "查看 / 评价 ›";

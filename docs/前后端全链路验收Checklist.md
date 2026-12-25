@@ -7,6 +7,7 @@
 | Batch 3 · 2026-12-16 | Maven / H2、API 37 Espresso、临时 MySQL 9.4 | 服务端 18 项、Android 联网 17 项及断网 1 项通过。新库 13 表，旧轮播库增量升级两次保留记录 |
 | Batch 3.1 · 2026-12-18 | Maven package / Surefire，独立 H2 | 18 项通过，0 失败、错误、跳过 |
 | Batch 3.1 · 2026-12-18 | API 37 独立包 AndroidJUnitRunner | 联网阶段 19 项通过、offlineBanner 条件跳过，断网后单独通过，共 20 项。Lint 0 错误、153 警告 |
+| 订单权限 · 2026-12-25 | Maven / H2、API 37 独立测试包 | 后端 19 项通过。立即购买与购物车结算各验证商家发货和未发货两种情况，共 4 次通过。发货由电脑端调用管理接口。Lint 0 错误、151 条警告 |
 
 未覆盖生产数据库、实体手机、真实 HTTPS 与 OSS、正式签名。下列早期数据仅作历史对照。
 
@@ -54,6 +55,10 @@
 ```powershell
 .\gradlew.bat -PisolatedTests=true :app:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.testCatalog=true'
 ```
+
+### 订单角色复测
+
+默认交易用例检查买家付款后显示「待发货」、无发货或收货按钮，仍可申请退款。跨端联调时在上面的命令追加 `'-Pandroid.testInstrumentationRunnerArguments.waitForMerchant=true'`。立即购买和购物车结算两条用例各等待商家最多 90 秒。待 App 显示「待发货」后，在隔离库 Web 订单管理中对相应订单点击「模拟发货」。App 刷新后继续验证收货、完成、评价和售后。管理密钥只用于 Web 管理端。
 
 ## 页面实测截图
 
