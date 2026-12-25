@@ -6,21 +6,29 @@ import com.example.mall.security.TokenManager;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:shopping", "mall.seed=false", "mall.admin-key=test-ship"})
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        "server.address=127.0.0.1", "spring.datasource.url=jdbc:h2:mem:shopping", "mall.seed=false", "mall.admin-key=test-ship"})
 @AutoConfigureMockMvc
 class ShoppingTest {
+    @LocalServerPort int port;
     @Autowired MockMvc api;
     @Autowired com.example.mall.repository.LoginSessionRepository sessions;
     @Autowired TokenManager tokens;
@@ -182,6 +190,41 @@ class ShoppingTest {
             call(post(path + "/cancel"), owner, null, 409);
             assertEquals(100_000_000, products.findById(item.id).orElseThrow().stock);
         }
+    }
+
+    @Test void refundAuditBehindHttpsProxy() throws Exception {
+        String owner = user("代理退款买家");
+        var item = product(5);
+        long id = call(post(ORDERS + "/create"), owner, order("https-refund", item.id), 200).get("id").asLong();
+        String path = ORDERS + "/" + id;
+        call(post(path + "/pay"), owner, null, 200);
+        call(post(path + "/refund?reason=test"), owner, null, 200);
+
+        // 浏览器访问 HTTPS 管理页，Nginx 转发到本机 HTTP。MockMvc 不经过 Tomcat 的代理处理。
+        var client = HttpClient.newHttpClient();
+        String audit = "http://127.0.0.1:" + port + "/api/admin/orders/" + id + "/refund?approve=";
+        var request = HttpRequest.newBuilder(URI.create(audit + "false")).timeout(Duration.ofSeconds(5))
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .header("X-Forwarded-Proto", "https").header("X-Forwarded-For", "192.0.2.1")
+                .header("Authorization", "Bearer test-ship").header("Origin", "https://unrelated.invalid");
+        var response = HttpResponse.BodyHandlers.ofString();
+        assertEquals(403, client.send(request.build(), response).statusCode());
+        var forged = request.copy().header("X-Forwarded-Host", "unrelated.invalid").build();
+        assertEquals(403, client.send(forged, response).statusCode());
+        request.setHeader("Origin", "https://127.0.0.1").setHeader("Authorization", owner);
+        assertEquals(401, client.send(request.build(), response).statusCode());
+        assertEquals("退款审核中", call(get(path), owner, null, 200).path("status").asText());
+
+        request.setHeader("Authorization", "Bearer test-ship");
+        assertEquals(200, client.send(request.build(), response).statusCode());
+        assertEquals("待发货", call(get(path), owner, null, 200).path("status").asText());
+        assertEquals(4, products.findById(item.id).orElseThrow().stock);
+        call(post(path + "/refund?reason=again"), owner, null, 200);
+        request.uri(URI.create(audit + "true"));
+        assertEquals(200, client.send(request.build(), response).statusCode());
+        assertEquals("已退款", call(get(path), owner, null, 200).path("status").asText());
+        assertEquals(409, client.send(request.build(), response).statusCode());
+        assertEquals(5, products.findById(item.id).orElseThrow().stock);
     }
 
     @Test void couponsRefundAndReview() throws Exception {

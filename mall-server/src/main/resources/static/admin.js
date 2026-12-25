@@ -13,7 +13,12 @@ async function request(path = '', options = {}, resource = 'products') {
     throw new Error('连接失败，请检查网络后重试');
   }
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.message || '操作失败');
+  if (!response.ok) {
+    const fallback = response.status === 403
+      ? '服务器拒绝了请求（403），请检查管理页地址和反向代理配置。'
+      : '操作失败（HTTP ' + response.status + '）';
+    throw new Error(body.message || fallback);
+  }
   return body.data;
 }
 
